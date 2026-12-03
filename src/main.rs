@@ -1,0 +1,172 @@
+//! Proxy between Claude Code and the Anthropic API that compacts in the background.
+//! Claude Code resends the full history on every call, so once a summary of an old prefix
+//! is ready the proxy swaps that prefix for the summary on each later request.
+use axum::{body::Body, extract::State, http::{HeaderMap, Method, Uri}, response::Response, Router};
+use bytes::Bytes;
+use serde_json::{json, Value};
+use std::{collections::{hash_map::DefaultHasher, HashMap}, hash::{Hash, Hasher}, sync::{Arc, Mutex}, time::Instant};
+
+const SUMMARY_PROMPT: &str = "Write a summary of the conversation so far so work can continue from it alone. Cover the user's goals and instructions, decisions made, files and commands touched, current state, errors and fixes, and the next steps. Reply with the summary only.";
+
+struct Session {
+    orig_k: usize,
+    prefix_hash: u64,
+    summary: Option<String>,
+    pending: bool,
+    tokens: f64,
+    at: Instant,
+    rate: f64,
+    summary_secs: f64,
+}
+
+struct App {
+    http: reqwest::Client,
+    upstream: String,
+    limit: f64,
+    sessions: Mutex<HashMap<u64, Session>>,
+}
+
+fn env_f64(k: &str, d: f64) -> f64 {
+    std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d)
+}
+
+fn hash<T: Hash + ?Sized>(v: &T) -> u64 {
+    let mut h = DefaultHasher::new();
+    v.hash(&mut h);
+    h.finish()
+}
+
+fn hash_json(v: &[Value]) -> u64 {
+    hash(&serde_json::to_vec(v).unwrap())
+}
+
+fn tokens(v: &Value) -> f64 {
+    serde_json::to_vec(v).unwrap().len() as f64 / 4.0
+}
+
+fn summary_pair(s: &str) -> [Value; 2] {
+    [
+        json!({"role": "user", "content": format!("Summary of the earlier conversation:\n\n{s}")}),
+        json!({"role": "assistant", "content": "Understood, continuing from the summary."}),
+    ]
+}
+
+/// A cut is valid before a user message that carries no tool_result, so tool pairs stay intact.
+fn cut_point(msgs: &[Value], keep_tokens: f64) -> Option<usize> {
+    let mut tail = 0.0;
+    let mut cut = msgs.len();
+    for (i, m) in msgs.iter().enumerate().rev() {
+        tail += tokens(m);
+        if tail > keep_tokens {
+            break;
+        }
+        let plain = m["role"] == "user" && !m["content"].as_array().is_some_and(|b| b.iter().any(|b| b["type"] == "tool_result"));
+        if plain && i >= 2 {
+            cut = i;
+        }
+    }
+    (cut < msgs.len()).then_some(cut)
+}
+
+fn forward_headers(h: &HeaderMap) -> reqwest::header::HeaderMap {
+    let mut out = reqwest::header::HeaderMap::new();
+    for (k, v) in h {
+        if !matches!(k.as_str(), "host" | "content-length" | "connection" | "accept-encoding") {
+            out.insert(k.clone(), v.clone());
+        }
+    }
+    out
+}
+
+async fn summarize(app: Arc<App>, key: u64, headers: reqwest::header::HeaderMap, body: Value, orig: Vec<Value>) {
+    let started = Instant::now();
+    let msgs = body["messages"].as_array().unwrap().clone();
+    let had_summary = app.sessions.lock().unwrap()[&key].summary.is_some();
+    let keep = app.limit * 0.15;
+    let result = async {
+        let cut = cut_point(&msgs, keep).ok_or("nothing to compact")?;
+        let mut req = json!({"model": body["model"], "max_tokens": 4096, "system": body["system"],
+            "tools": body["tools"], "tool_choice": {"type": "none"}, "messages": &msgs[..cut]});
+        req["messages"].as_array_mut().unwrap().push(json!({"role": "user", "content": SUMMARY_PROMPT}));
+        let resp: Value = app.http.post(format!("{}/v1/messages", app.upstream)).headers(headers).json(&req)
+            .send().await.map_err(|e| e.to_string())?.json().await.map_err(|e| e.to_string())?;
+        let text = resp["content"].as_array().and_then(|c| c.iter().find_map(|b| b["text"].as_str())).ok_or(resp.to_string())?.to_string();
+        Ok::<_, String>((cut, text))
+    }.await;
+    let mut sessions = app.sessions.lock().unwrap();
+    let s = sessions.get_mut(&key).unwrap();
+    s.pending = false;
+    match result {
+        Ok((cut, text)) => {
+            let new_k = s.orig_k + cut - if had_summary { 2 } else { 0 };
+            s.orig_k = new_k;
+            s.prefix_hash = hash_json(&orig[..new_k]);
+            s.summary = Some(text);
+            s.summary_secs = 0.5 * s.summary_secs + 0.5 * started.elapsed().as_secs_f64();
+            eprintln!("precompact: summary ready in {:.1}s, replaces first {new_k} messages", started.elapsed().as_secs_f64());
+        }
+        Err(e) => eprintln!("precompact: summary failed: {e}"),
+    }
+}
+
+async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: HeaderMap, body: Bytes) -> Response {
+    let mut out = body.clone();
+    if uri.path() == "/v1/messages" {
+        if let Ok(mut v) = serde_json::from_slice::<Value>(&body) {
+            if let Some(orig) = v["messages"].as_array().cloned().filter(|m| !m.is_empty()) {
+                let key = hash(&serde_json::to_vec(&orig[0]).unwrap());
+                let mut sessions = app.sessions.lock().unwrap();
+                let s = sessions.entry(key).or_insert(Session { orig_k: 0, prefix_hash: 0, summary: None, pending: false,
+                    tokens: 0.0, at: Instant::now(), rate: 0.0, summary_secs: 60.0 });
+                if s.summary.is_some() && (orig.len() < s.orig_k || hash_json(&orig[..s.orig_k]) != s.prefix_hash) {
+                    s.summary = None;
+                    s.orig_k = 0;
+                }
+                let mut eff = orig.clone();
+                if let Some(sum) = &s.summary {
+                    eff.splice(..s.orig_k, summary_pair(sum));
+                }
+                v["messages"] = Value::Array(eff);
+                let t = tokens(&v);
+                let dt = s.at.elapsed().as_secs_f64().max(1.0);
+                if s.tokens > 0.0 && t > s.tokens {
+                    s.rate = 0.5 * s.rate + 0.5 * (t - s.tokens) / dt;
+                }
+                s.tokens = t;
+                s.at = Instant::now();
+                if !s.pending && t >= app.limit * 0.5 && t + s.rate * s.summary_secs >= app.limit {
+                    s.pending = true;
+                    tokio::spawn(summarize(app.clone(), key, forward_headers(&headers), v.clone(), orig));
+                }
+                out = serde_json::to_vec(&v).unwrap().into();
+            }
+        }
+    }
+    let resp = app.http.request(method, format!("{}{}", app.upstream, uri.path_and_query().map_or("", |p| p.as_str())))
+        .headers(forward_headers(&headers)).body(out).send().await;
+    match resp {
+        Ok(r) => {
+            let mut b = Response::builder().status(r.status());
+            for (k, v) in r.headers() {
+                if k != "transfer-encoding" && k != "connection" {
+                    b = b.header(k, v);
+                }
+            }
+            b.body(Body::from_stream(r.bytes_stream())).unwrap()
+        }
+        Err(e) => Response::builder().status(502).body(Body::from(e.to_string())).unwrap(),
+    }
+}
+
+#[tokio::main]
+async fn main() {
+    let app = Arc::new(App {
+        http: reqwest::Client::new(),
+        upstream: std::env::var("PRECOMPACT_UPSTREAM").unwrap_or("https://api.anthropic.com".into()),
+        limit: env_f64("PRECOMPACT_WINDOW", 200_000.0) * env_f64("PRECOMPACT_FRACTION", 0.8),
+        sessions: Mutex::new(HashMap::new()),
+    });
+    let addr = std::env::var("PRECOMPACT_LISTEN").unwrap_or("127.0.0.1:8899".into());
+    eprintln!("precompact: listening on {addr}, run claude with ANTHROPIC_BASE_URL=http://{addr}");
+    axum::serve(tokio::net::TcpListener::bind(addr).await.unwrap(), Router::new().fallback(proxy).with_state(app)).await.unwrap();
+}
