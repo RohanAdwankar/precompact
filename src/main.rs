@@ -36,8 +36,22 @@ fn hash<T: Hash + ?Sized>(v: &T) -> u64 {
     h.finish()
 }
 
+/// Claude Code moves cache_control markers between requests, so they are ignored when comparing history.
+fn strip_cache(v: &mut Value) {
+    match v {
+        Value::Object(o) => {
+            o.remove("cache_control");
+            o.values_mut().for_each(strip_cache);
+        }
+        Value::Array(a) => a.iter_mut().for_each(strip_cache),
+        _ => {}
+    }
+}
+
 fn hash_json(v: &[Value]) -> u64 {
-    hash(&serde_json::to_vec(v).unwrap())
+    let mut v = Value::Array(v.to_vec());
+    strip_cache(&mut v);
+    hash(&serde_json::to_vec(&v).unwrap())
 }
 
 fn tokens(v: &Value) -> f64 {
@@ -85,6 +99,9 @@ async fn summarize(app: Arc<App>, key: u64, headers: reqwest::header::HeaderMap,
     let keep = app.limit * 0.15;
     let result = async {
         let cut = cut_point(&msgs, keep).ok_or("nothing to compact")?;
+        if msgs[..cut].iter().map(tokens).sum::<f64>() < app.limit * 0.1 {
+            return Err("prefix too small to be worth a summary".into());
+        }
         let mut req = json!({"model": body["model"], "max_tokens": 4096, "system": body["system"],
             "tools": body["tools"], "tool_choice": {"type": "none"}, "messages": &msgs[..cut]});
         req["messages"].as_array_mut().unwrap().push(json!({"role": "user", "content": SUMMARY_PROMPT}));
@@ -114,7 +131,7 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
     if uri.path() == "/v1/messages" {
         if let Ok(mut v) = serde_json::from_slice::<Value>(&body) {
             if let Some(orig) = v["messages"].as_array().cloned().filter(|m| !m.is_empty()) {
-                let key = hash(&serde_json::to_vec(&orig[0]).unwrap());
+                let key = hash_json(&orig[..1]);
                 let mut sessions = app.sessions.lock().unwrap();
                 let s = sessions.entry(key).or_insert(Session { orig_k: 0, prefix_hash: 0, summary: None, pending: false,
                     tokens: 0.0, at: Instant::now(), rate: 0.0, summary_secs: 60.0 });
@@ -134,6 +151,7 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 }
                 s.tokens = t;
                 s.at = Instant::now();
+                eprintln!("precompact: {} messages in, {} sent, ~{t:.0} tokens", orig.len(), v["messages"].as_array().unwrap().len());
                 if !s.pending && t >= app.limit * 0.5 && t + s.rate * s.summary_secs >= app.limit {
                     s.pending = true;
                     tokio::spawn(summarize(app.clone(), key, forward_headers(&headers), v.clone(), orig));
