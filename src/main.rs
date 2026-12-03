@@ -3,6 +3,7 @@
 //! is ready the proxy swaps that prefix for the summary on each later request.
 use axum::{body::Body, extract::State, http::{HeaderMap, Method, Uri}, response::Response, Router};
 use bytes::Bytes;
+use futures_util::StreamExt;
 use serde_json::{json, Value};
 use std::{collections::{hash_map::DefaultHasher, HashMap}, hash::{Hash, Hasher}, sync::{Arc, Mutex}, time::Instant};
 
@@ -16,6 +17,7 @@ struct Session {
     tokens: f64,
     at: Instant,
     rate: f64,
+    ratio: f64,
     summary_secs: f64,
 }
 
@@ -82,6 +84,13 @@ fn cut_point(msgs: &[Value], keep_tokens: f64) -> Option<usize> {
     (cut < msgs.len()).then_some(cut)
 }
 
+/// Real input size of a streamed response, from its message_start event.
+fn input_tokens(buf: &[u8]) -> Option<f64> {
+    String::from_utf8_lossy(buf).lines().filter_map(|l| serde_json::from_str::<Value>(l.strip_prefix("data: ")?).ok()).find(|v| v["type"] == "message_start").map(|v| {
+        ["input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"].iter().map(|k| v["message"]["usage"][k].as_f64().unwrap_or(0.0)).sum()
+    })
+}
+
 fn forward_headers(h: &HeaderMap) -> reqwest::header::HeaderMap {
     let mut out = reqwest::header::HeaderMap::new();
     for (k, v) in h {
@@ -92,14 +101,14 @@ fn forward_headers(h: &HeaderMap) -> reqwest::header::HeaderMap {
     out
 }
 
-async fn summarize(app: Arc<App>, key: u64, headers: reqwest::header::HeaderMap, body: Value, orig: Vec<Value>) {
+async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header::HeaderMap, body: Value, orig: Vec<Value>) {
     let started = Instant::now();
     let msgs = body["messages"].as_array().unwrap().clone();
     let had_summary = app.sessions.lock().unwrap()[&key].summary.is_some();
-    let keep = app.limit * 0.15;
+    let keep = app.limit * 0.15 / ratio;
     let result = async {
         let cut = cut_point(&msgs, keep).ok_or("nothing to compact")?;
-        if msgs[..cut].iter().map(tokens).sum::<f64>() < app.limit * 0.1 {
+        if msgs[..cut].iter().map(tokens).sum::<f64>() * ratio < app.limit * 0.1 {
             return Err("prefix too small to be worth a summary".into());
         }
         let mut req = json!({"model": body["model"], "max_tokens": 4096, "system": body["system"],
@@ -128,13 +137,16 @@ async fn summarize(app: Arc<App>, key: u64, headers: reqwest::header::HeaderMap,
 
 async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: HeaderMap, body: Bytes) -> Response {
     let mut out = body.clone();
+    let (mut key, mut raw) = (None, 1.0);
     if uri.path() == "/v1/messages" {
         if let Ok(mut v) = serde_json::from_slice::<Value>(&body) {
             if let Some(orig) = v["messages"].as_array().cloned().filter(|m| !m.is_empty()) {
-                let key = hash_json(&orig[..1]);
+                let k = hash_json(&orig[..1]);
+                key = Some(k);
+                let key = k;
                 let mut sessions = app.sessions.lock().unwrap();
                 let s = sessions.entry(key).or_insert(Session { orig_k: 0, prefix_hash: 0, summary: None, pending: false,
-                    tokens: 0.0, at: Instant::now(), rate: 0.0, summary_secs: 60.0 });
+                    tokens: 0.0, at: Instant::now(), rate: 0.0, ratio: 1.0, summary_secs: 60.0 });
                 if s.summary.is_some() && (orig.len() < s.orig_k || hash_json(&orig[..s.orig_k]) != s.prefix_hash) {
                     s.summary = None;
                     s.orig_k = 0;
@@ -144,7 +156,8 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                     eff.splice(..s.orig_k, summary_pair(sum));
                 }
                 v["messages"] = Value::Array(eff);
-                let t = tokens(&v);
+                raw = tokens(&v);
+                let t = raw * s.ratio;
                 let dt = s.at.elapsed().as_secs_f64().max(1.0);
                 if s.tokens > 0.0 && t > s.tokens {
                     s.rate = 0.5 * s.rate + 0.5 * (t - s.tokens) / dt;
@@ -154,7 +167,7 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 eprintln!("precompact: {} messages in, {} sent, ~{t:.0} tokens", orig.len(), v["messages"].as_array().unwrap().len());
                 if !s.pending && t >= app.limit * 0.5 && t + s.rate * s.summary_secs >= app.limit {
                     s.pending = true;
-                    tokio::spawn(summarize(app.clone(), key, forward_headers(&headers), v.clone(), orig));
+                    tokio::spawn(summarize(app.clone(), key, s.ratio, forward_headers(&headers), v.clone(), orig));
                 }
                 out = serde_json::to_vec(&v).unwrap().into();
             }
@@ -164,13 +177,25 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
         .headers(forward_headers(&headers)).body(out).send().await;
     match resp {
         Ok(r) => {
+            let (app, mut buf, mut done) = (app.clone(), Vec::new(), false);
             let mut b = Response::builder().status(r.status());
             for (k, v) in r.headers() {
                 if k != "transfer-encoding" && k != "connection" {
                     b = b.header(k, v);
                 }
             }
-            b.body(Body::from_stream(r.bytes_stream())).unwrap()
+            b.body(Body::from_stream(r.bytes_stream().map(move |c| {
+                if let (false, Some(key), Ok(c)) = (done, key, &c) {
+                    buf.extend_from_slice(c);
+                    if let Some(real) = input_tokens(&buf) {
+                        if let Some(s) = app.sessions.lock().unwrap().get_mut(&key) {
+                            s.ratio = real / raw;
+                        }
+                    }
+                    done = buf.len() > 16384 || input_tokens(&buf).is_some();
+                }
+                c
+            }))).unwrap()
         }
         Err(e) => Response::builder().status(502).body(Body::from(e.to_string())).unwrap(),
     }
