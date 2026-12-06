@@ -85,16 +85,17 @@ def panel(im, d, x, label, r, t):
     text(d, (x, 60), label, 36, FG); text(d, (x + 900, 60), clock(shown), 44, FG, "ra")
     sn = r.snap(t); stalled = r.arm == "native" and r.stalled(t)
     m = r.map_image(sn)
-    if stalled: m = Image.blend(m, Image.new("RGB", m.size, BG), 0.72)
+    if stalled: m = Image.blend(m, Image.new("RGB", m.size, BG), 0.35)
     im.paste(m, (x, 125))
     if stalled:
-        a = t / speed * 360 * 1.5; cx, cy = x + m.width // 2, 125 + m.height // 2 - 20
-        d.arc([cx - 40, cy - 40, cx + 40, cy + 40], a, a + 270, fill=FG, width=8); text(d, (cx, cy + 75), "Compacting conversation…", 34, FG, "mm")
+        a = t / speed * 360 * 1.5; cx, cy = x + 60, 125 + 62
+        d.rectangle([x, 125, x + m.width, 125 + 124], fill=BG); d.arc([cx - 30, cy - 30, cx + 30, cy + 30], a, a + 270, fill=FG, width=7); text(d, (x + 120, cy), "Compacting conversation…", 34, FG, "lm")
     elif r.arm == "proxy" and any(a <= t < b for a, b in r.spans): text(d, (x + 12, 133), "compacting conversation in the background", 24, HOT)
     n = sum(1 for k in MILESTONES if k in sn["done"])
     for i, k in enumerate(MILESTONES): d.rectangle([x + i * 75, 575, x + i * 75 + 70, 591], fill=FG if k in sn["done"] else PANE)
-    text(d, (x, 605), f"{n} of {len(MILESTONES)} steps to a diamond pickaxe", 26, FG)
-    text(d, (x + 900, 605), ("diamond pickaxe" if "diamond_pickaxe" in sn["done"] else sn["done"][-1].replace("_", " ") if sn["done"] else "start"), 26, DIM, "ra")
+    for i, name in enumerate(["log", "table", "wood pick", "cobble", "stone pick", "coal", "iron ore", "furnace", "iron", "iron pick", "diamond", "diamond pick"]): text(d, (x + i * 75 + 35, 602), name, 13, FG if MILESTONES[i] in sn["done"] else DIM, "mm")
+    text(d, (x, 625), f"{n} of {len(MILESTONES)} steps to a diamond pickaxe", 24, FG)
+    text(d, (x + 900, 625), ("diamond pickaxe" if "diamond_pickaxe" in sn["done"] else sn["done"][-1].replace("_", " ") if sn["done"] else "start"), 24, DIM, "ra")
     im.paste(r.terminal(t), (x, 660)); inv = ", ".join(f"{k} {v}" for k, v in sn["inv"].items()) or "nothing"
     for i, l in enumerate(wrap("carrying: " + inv.replace("_", " "), 38)[:6]): text(d, (x + 470, 670 + 30 * i), l, 22, DIM)
     text(d, (x + 470, 880), f"commands: {sn['steps']}   depth: {sn['depth'] if sn['depth'] > 0 else 'surface'}", 22, DIM)
