@@ -3,7 +3,7 @@ usage: uv run --with pillow python demo/video.py out.gif"""
 import glob, json, os, sys
 from PIL import Image, ImageDraw, ImageFont
 
-W, H, FPS, RACE, END = 960, 580, 12, 15.0, 3.5
+W, H, FPS, RACE, END = 960, 610, 12, 15.0, 3.5
 BG, PANE, FG, DIM, HOT = (12, 12, 14), (24, 24, 28), (240, 240, 240), (125, 125, 133), (255, 70, 60)
 fonts = {}
 def font(s, mono=False):
@@ -24,32 +24,38 @@ class Replay:
         d = f"{here}/runs/{arm}-r{s.id}/frames"
         s.wip = sorted((int(f[-8:-4]), Image.open(f).convert("RGB").resize((440, 330))) for f in glob.glob(f"{d}/wip-*.png"))
         s.final = [Image.open(f).convert("RGB").resize((440, 330)) for f in sorted(glob.glob(f"{d}/final-*.png"), key=lambda f: float(f.split("final-")[1][:-4]))]
+        s.context = json.load(open(f"{here}/results/{arm}-r{s.id}/context.json"))
         s.stalls = [(e["t"] - e["ms"] / 1000, e["t"]) for e in s.events if e["kind"] == "compact"]
 
 def spinner(im, cx, cy, t):
     d = ImageDraw.Draw(im); a = t / speed * 360 * 1.5
     d.arc([cx - 40, cy - 40, cx + 40, cy + 40], a, a + 270, fill=FG, width=8)
 
+BAR_MAX = 130_000
+
 def draw_side(d, im, x, label, r, t):
     done, stalled = t >= r.wall, any(a <= t < b for a, b in r.stalls)
     text(d, (x + 220, 92), label, 24, DIM, "mm")
     if done: text(d, (x + 220, 150), f"{r.wall:.0f}s", 72, FG, "mm")
     else: text(d, (x + 220, 150), f"{int(t) // 60}:{int(t) % 60:02d}", 64, FG, "mm")
+    tokens = next((n for ts, n in reversed(r.context) if ts <= t), r.context[0][1])
+    d.rectangle([x, 196, x + 440, 210], fill=PANE); d.rectangle([x, 196, x + 440 * min(tokens, BAR_MAX) / BAR_MAX, 210], fill=FG)
+    xt = x + 440 * 50_000 / BAR_MAX; d.line([(xt, 192), (xt, 214)], fill=DIM, width=2)
     view = r.final[int((t - r.wall) / speed * 3) % len(r.final)] if done else next((f for ts, f in reversed(r.wip) if ts <= t), None)
     if view is None:
-        d.rectangle([x, 200, x + 440, 530], fill=PANE)
-        for k in range(3): d.ellipse([x + 190 + 30 * k, 360, x + 210 + 30 * k, 380], fill=FG if int(t / speed * 3) % 3 == k else DIM)
+        d.rectangle([x, 222, x + 440, 552], fill=PANE)
+        for k in range(3): d.ellipse([x + 190 + 30 * k, 382, x + 210 + 30 * k, 402], fill=FG if int(t / speed * 3) % 3 == k else DIM)
         return
     if stalled: view = Image.blend(view, Image.new("RGB", view.size, BG), 0.7)
-    im.paste(view, (x, 200))
+    im.paste(view, (x, 222))
     if stalled:
-        spinner(im, x + 220, 350, t); text(d, (x + 220, 420), "frozen", 28, HOT, "mm")
+        spinner(im, x + 220, 372, t); text(d, (x + 220, 442), "frozen", 28, HOT, "mm")
 
 def frame(f, L, R):
     im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im); t = f / FPS * speed
-    text(d, (W // 2, 36), "build a 3d cube animation", 34, FG, "mm")
+    text(d, (W // 2, 36), "add a 3d effect to a real game repo", 34, FG, "mm")
     draw_side(d, im, 20, "claude code", L, t); draw_side(d, im, 500, "claude code + precompact", R, t)
-    text(d, (W // 2, 560), f"one real run per arm, {speed:.0f}x speed", 13, DIM, "mm")
+    text(d, (W // 2, 585), f"bar: context size, line: 50k compaction window (small on purpose). one real run per arm, {speed:.0f}x", 13, DIM, "mm")
     return im
 
 L, R = Replay("native"), Replay("proxy")
