@@ -80,8 +80,8 @@ def wrap(s, n):
 
 def clock(t): return f"{int(t) // 60}:{int(t) % 60:02d}"
 
-def panel(im, d, x, label, r, t):
-    shown = min(t, r.last_t); done = t >= r.last_t
+def panel(im, d, x, label, r, t, other):
+    shown = min(t, r.last_t); done = t >= r.last_t; r.snaps = r.snaps
     text(d, (x, 60), label, 36, FG); text(d, (x + 900, 60), clock(shown), 44, FG, "ra")
     sn = r.snap(t); stalled = r.arm == "native" and r.stalled(t)
     m = r.map_image(sn)
@@ -95,7 +95,9 @@ def panel(im, d, x, label, r, t):
     for i, k in enumerate(MILESTONES): d.rectangle([x + i * 75, 575, x + i * 75 + 70, 591], fill=FG if k in sn["done"] else PANE)
     for i, name in enumerate(["log", "table", "wood pick", "cobble", "stone pick", "coal", "iron ore", "furnace", "iron", "iron pick", "diamond", "diamond pick"]): text(d, (x + i * 75 + 35, 602), name, 13, FG if MILESTONES[i] in sn["done"] else DIM, "mm")
     text(d, (x, 625), f"step {sn['step']} of {sn['total']}", 24, FG)
-    text(d, (x + 900, 625), ("diamond pickaxe" if "diamond_pickaxe" in sn["done"] else sn["done"][-1].replace("_", " ") if sn["done"] else "start"), 24, DIM, "ra")
+    lead = sn["step"] - other.snap(t)["step"]
+    if lead >= 3: text(d, (x + 450, 625), f"ahead by {lead} steps", 30, (110, 240, 240), "mt")
+    text(d, (x + 900, 625), (sn["done"][-1].replace("_", " ") + " " + clock(next(x["t"] for x in r.snaps if sn["done"][-1] in x["done"])) if sn["done"] else "start"), 24, DIM, "ra")
     im.paste(r.terminal(t), (x, 660)); inv = ", ".join(f"{k} {v}" for k, v in sn["inv"].items()) or "nothing"
     for i, l in enumerate(wrap("carrying: " + inv.replace("_", " "), 38)[:6]): text(d, (x + 470, 670 + 30 * i), l, 22, DIM)
     text(d, (x + 470, 880), f"commands: {sn['steps']}   depth: {sn['depth'] if sn['depth'] > 0 else 'surface'}", 22, DIM)
@@ -105,7 +107,7 @@ def panel(im, d, x, label, r, t):
 
 def race(f):
     im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im); t = f / FPS * speed
-    panel(im, d, 20, "claude code", runs["native"], t); panel(im, d, 980, "claude code + precompact", runs["proxy"], t)
+    panel(im, d, 20, "claude code", runs["native"], t, runs["proxy"]); panel(im, d, 980, "claude code + precompact", runs["proxy"], t, runs["native"])
     text(d, (W // 2, 1050), f"real sessions at {speed:.0f}x. controlled environment: same 192 steps for both, so the only difference is the compaction freeze", 18, DIM, "mm")
     return im
 
