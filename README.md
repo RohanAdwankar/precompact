@@ -41,3 +41,18 @@ precompact  268  131  241  406  175   median 241  mean 244
 Native froze on compaction for 49 to 100 seconds per run (mean 73s, 2 to 3 compactions at 25 to 54s each); precompact froze for 0 seconds. The finish times overlap heavily: the median gap is 16s and both arms vary by more than that between runs, so five runs do not show a speedup. precompact runs made more tool calls on average (29 vs 22), so the wall-clock saved by not freezing was partly spent on extra work. All ten runs produced a working animation (frames rendered and inspected). `demo/video.py` builds the side-by-side gif from the median run of each arm.
 
 Bugs this real task exposed in the proxy, fixed along the way: agentic sessions have a single user prompt so there was nowhere to cut, the API requires system messages to directly precede an assistant message, and axum's 2MB default body limit rejected requests carrying screenshots.
+
+## Real Claude Code sessions: pelican on a bicycle to a Harley game
+
+`demo2/` records two real interactive Claude Code sessions in a terminal (`demo2/record.py`, Claude Code in a pty, its screen replayed with pyte) on the same task and replays them side by side (`demo2/video.py`). The start is a small multi-file pelican on a bicycle animation (`demo2/start`, made once by `demo2/prompt1.txt`). Both sessions get `demo2/prompt2.txt`: remake everything so the pelican rides a Harley Davidson and it is a full game you can play. The compaction window is set to 40k tokens (`CLAUDE_CODE_AUTO_COMPACT_WINDOW`, and `PRECOMPACT_WINDOW` for the proxy) so compaction happens within minutes.
+
+Time from sending the prompt to the last redraw, in seconds, three sessions per arm:
+
+```
+claude code             542  182  316   median 316  mean 347   (1 compaction each, about 20 to 25s of waiting)
+claude code + precompact  299  419  259   median 299  mean 326   (2 to 3 background compactions of 9 to 24s)
+```
+
+The gap between medians is 17s and the spread inside each arm is far larger, so three sessions do not show a speedup. Every session produced a game that starts and plays (pictures in the video, checked by hand).
+
+Two setup details matter. A custom `ANTHROPIC_BASE_URL` turns off Claude Code's deferred tool loading, which put 100k tokens in context from the first call until `ENABLE_TOOL_SEARCH=true` was set; the first two proxy sessions (discarded) ran that way. And Claude Code counts its own history, so the proxy arm is told its window is 1,000,000 tokens (it never compacts or warns) while precompact keeps what the API sees under 40k.
