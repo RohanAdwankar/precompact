@@ -1,4 +1,4 @@
-"""Side-by-side replay of run 2 of each arm, built from demo/results and the frames in demo/runs.
+"""Side-by-side replay of the pinned runs in demo/pinned (see demo/pin.py).
 usage: uv run --with pillow python demo/video.py out.gif"""
 import glob, json, os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -11,20 +11,18 @@ def font(s, mono=False):
 def text(d, xy, s, size, fill=FG, anchor="la", mono=False): d.text(xy, s, font=font(size, mono), fill=fill, anchor=anchor)
 
 here = os.path.dirname(os.path.abspath(__file__))
-load = lambda arm, i, f: json.load(open(f"{here}/results/{arm}-r{i}/{f}.json"))
-runs = {a: [load(a, i, "summary") for i in range(1, 6)] for a in ("native", "proxy")}
-walls = {a: [r["wall_secs"] for r in rs] for a, rs in runs.items()}
-pick = {a: 2 for a in runs}  # run 2 of each arm
-speed = max(walls[a][pick[a] - 1] for a in runs) / RACE
+PINNED = {"native": "native-A", "proxy": "proxy-A"}  # copies made by pin.py, so reruns cannot change the gif
+summary = {a: json.load(open(f"{here}/pinned/{p}/summary.json")) for a, p in PINNED.items()}
+speed = max(s["wall_secs"] for s in summary.values()) / RACE
 
 class Replay:
     def __init__(s, arm):
-        s.arm, s.id = arm, pick[arm]
-        s.events, s.wall = load(arm, s.id, "events"), walls[arm][s.id - 1]
-        d = f"{here}/runs/{arm}-r{s.id}/frames"
+        d = f"{here}/pinned/{PINNED[arm]}"
+        s.events, s.wall = json.load(open(f"{d}/events.json")), summary[arm]["wall_secs"]
+        d += "/frames"
         s.wip = sorted((int(f[-8:-4]), Image.open(f).convert("RGB").resize((440, 330))) for f in glob.glob(f"{d}/wip-*.png"))
         s.final = [Image.open(f).convert("RGB").resize((440, 330)) for f in sorted(glob.glob(f"{d}/final-*.png"), key=lambda f: float(f.split("final-")[1][:-4]))]
-        s.context = json.load(open(f"{here}/results/{arm}-r{s.id}/context.json"))
+        s.context = json.load(open(f"{here}/pinned/{PINNED[arm]}/context.json"))
         s.stalls = [(e["t"] - e["ms"] / 1000, e["t"]) for e in s.events if e["kind"] == "compact"]
 
 def spinner(im, cx, cy, t):
@@ -44,7 +42,9 @@ def draw_side(d, im, x, label, r, t):
     view = r.final[int((t - r.wall) / speed * 3) % len(r.final)] if done else next((f for ts, f in reversed(r.wip) if ts <= t), None)
     if view is None:
         d.rectangle([x, 222, x + 440, 552], fill=PANE)
-        for k in range(3): d.ellipse([x + 190 + 30 * k, 382, x + 210 + 30 * k, 402], fill=FG if int(t / speed * 3) % 3 == k else DIM)
+        if stalled: spinner(im, x + 220, 372, t); text(d, (x + 220, 442), "frozen", 28, HOT, "mm")
+        else:
+            for k in range(3): d.ellipse([x + 190 + 30 * k, 382, x + 210 + 30 * k, 402], fill=FG if int(t / speed * 3) % 3 == k else DIM)
         return
     if stalled: view = Image.blend(view, Image.new("RGB", view.size, BG), 0.7)
     im.paste(view, (x, 222))
@@ -55,7 +55,7 @@ def frame(f, L, R):
     im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im); t = f / FPS * speed
     text(d, (W // 2, 36), "add a 3d effect to a real game repo", 34, FG, "mm")
     draw_side(d, im, 20, "claude code", L, t); draw_side(d, im, 500, "claude code + precompact", R, t)
-    text(d, (W // 2, 585), f"bar: context size, line: 50k compaction window (small on purpose). one real run per arm, {speed:.0f}x", 13, DIM, "mm")
+    text(d, (W // 2, 585), f"bar: context size, line: 50k window. median run of 5 per arm, same prompt, same repo, {speed:.0f}x", 13, DIM, "mm")
     return im
 
 L, R = Replay("native"), Replay("proxy")

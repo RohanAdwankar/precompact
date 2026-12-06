@@ -1,0 +1,14 @@
+{
+ "arm": "native",
+ "run": "r5",
+ "window": "50000",
+ "wall_secs": 256.8,
+ "compactions": 2,
+ "compact_ms": [
+  49223,
+  41152
+ ],
+ "tool_calls": 19,
+ "cube_exists": true,
+ "native_boundaries_in_log": 2
+}
