@@ -3,3 +3,4 @@ demo/runs/
 demo/pinned/*/frames/
 demo2/runs/
 demo3/runs/
+__pycache__/
