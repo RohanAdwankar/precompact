@@ -45,6 +45,7 @@ try:
     def agentic(n):
         msgs = [{"role": "user", "content": "do the task"}]
         for i in range(n):
+            if i % 3 == 2: msgs.append({"role": "system", "content": "reminder"})  # a system message must directly precede an assistant message
             msgs += [{"role": "assistant", "content": [{"type": "tool_use", "id": f"t{i}", "name": "Bash", "input": {"command": "x" * 400}}]},
                      {"role": "user", "content": [{"type": "tool_result", "tool_use_id": f"t{i}", "content": "y" * 400}]}]
         return msgs
@@ -52,9 +53,10 @@ try:
     time.sleep(2)
     call(agentic(14))
     sent = next(m for summ, m in reversed(seen) if not summ)
-    assert len(sent) < 29 and "SUMMARY" in sent[0]["content"], "agentic session was not compacted"
-    roles = [m["role"] for m in sent]
+    assert len(sent) < 33 and "SUMMARY" in sent[0]["content"], "agentic session was not compacted"
+    roles = [m["role"] for m in sent if m["role"] != "system"]
     assert all(a != b for a, b in zip(roles, roles[1:])), f"roles stopped alternating: {roles}"
+    assert all(b["role"] != "system" or a["role"] == "user" and nxt["role"] == "assistant" for a, b, nxt in zip(sent, sent[1:], sent[2:])), "system message misplaced"
     ids = [b["id"] for m in sent if m["role"] == "assistant" for b in m["content"]]
     assert ids == [b["tool_use_id"] for m in sent[1:] if m["role"] == "user" for b in m["content"]], "tool_use and tool_result no longer pair up"
     call([{"role": "user", "content": "q0 " + "x" * 400}, {"role": "assistant", "content": "different"}, {"role": "user", "content": "new"}])

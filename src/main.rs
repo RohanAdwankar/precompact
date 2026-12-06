@@ -64,8 +64,9 @@ fn summary_message(s: &str) -> Value {
     json!({"role": "user", "content": format!("Summary of the earlier conversation:\n\n{s}")})
 }
 
-/// A cut is valid before an assistant message: its tool_use stays with the tool_result that follows it,
-/// and the summary (a user message) then precedes it, so roles still alternate.
+/// A cut is valid where a user message is followed by an assistant message or by the system messages
+/// that must directly precede one: tool_use stays with its tool_result, and the summary (a user message)
+/// then precedes the tail, so roles still alternate.
 fn cut_point(msgs: &[Value], keep_tokens: f64) -> Option<usize> {
     let mut tail = 0.0;
     let mut cut = msgs.len();
@@ -74,7 +75,7 @@ fn cut_point(msgs: &[Value], keep_tokens: f64) -> Option<usize> {
         if tail > keep_tokens {
             break;
         }
-        if m["role"] == "assistant" && i >= 2 {
+        if i >= 2 && matches!(m["role"].as_str(), Some("assistant" | "system")) && msgs[i - 1]["role"] == "user" {
             cut = i;
         }
     }
