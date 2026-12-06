@@ -1,9 +1,9 @@
-"""Side-by-side replay of the median real run of each arm, built from demo/results and the frames in demo/runs.
+"""Side-by-side replay of run 2 of each arm, built from demo/results and the frames in demo/runs.
 usage: uv run --with pillow python demo/video.py out.gif"""
-import glob, json, os, statistics, sys
+import glob, json, os, sys
 from PIL import Image, ImageDraw, ImageFont
 
-W, H, FPS, RACE, END = 960, 580, 12, 14.0, 3.5
+W, H, FPS, RACE, END = 960, 580, 12, 15.0, 3.5
 BG, PANE, FG, DIM, HOT = (12, 12, 14), (24, 24, 28), (240, 240, 240), (125, 125, 133), (255, 70, 60)
 fonts = {}
 def font(s, mono=False):
@@ -14,7 +14,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 load = lambda arm, i, f: json.load(open(f"{here}/results/{arm}-r{i}/{f}.json"))
 runs = {a: [load(a, i, "summary") for i in range(1, 6)] for a in ("native", "proxy")}
 walls = {a: [r["wall_secs"] for r in rs] for a, rs in runs.items()}
-pick = {a: min(range(5), key=lambda i: abs(walls[a][i] - statistics.median(walls[a]))) + 1 for a in runs}  # the run closest to the median
+pick = {a: 2 for a in runs}  # run 2 of each arm
 speed = max(walls[a][pick[a] - 1] for a in runs) / RACE
 
 class Replay:
@@ -49,7 +49,7 @@ def frame(f, L, R):
     im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im); t = f / FPS * speed
     text(d, (W // 2, 36), "build a 3d cube animation", 34, FG, "mm")
     draw_side(d, im, 20, "claude code", L, t); draw_side(d, im, 500, "claude code + precompact", R, t)
-    text(d, (W // 2, 560), f"median real run of 5 per arm, {speed:.0f}x speed", 13, DIM, "mm")
+    text(d, (W // 2, 560), f"one real run per arm, {speed:.0f}x speed", 13, DIM, "mm")
     return im
 
 L, R = Replay("native"), Replay("proxy")
