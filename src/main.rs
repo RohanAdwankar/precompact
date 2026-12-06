@@ -109,6 +109,7 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
         if msgs[..cut].iter().map(tokens).sum::<f64>() * ratio < app.limit * 0.1 {
             return Err("prefix too small to be worth a summary".into());
         }
+        eprintln!("precompact: compacting conversation in the background");
         let mut req = json!({"model": body["model"], "max_tokens": 4096, "system": body["system"],
             "tools": body["tools"], "tool_choice": {"type": "none"}, "messages": &msgs[..cut]});
         req["messages"].as_array_mut().unwrap().push(json!({"role": "user", "content": SUMMARY_PROMPT}));
@@ -127,7 +128,7 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
             s.prefix_hash = hash_json(&orig[..new_k]);
             s.summary = Some(text);
             s.summary_secs = 0.5 * s.summary_secs + 0.5 * started.elapsed().as_secs_f64();
-            eprintln!("precompact: summary ready in {:.1}s, replaces first {new_k} messages", started.elapsed().as_secs_f64());
+            eprintln!("precompact: compacted conversation in {:.1}s, replaces first {new_k} messages", started.elapsed().as_secs_f64());
         }
         Err(e) => eprintln!("precompact: summary failed: {e}"),
     }
