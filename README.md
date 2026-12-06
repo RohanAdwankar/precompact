@@ -26,3 +26,18 @@ Test: `uv run python tests/behavior.py` after building.
 | recalled planted code and buried key | yes, yes | yes, yes |
 
 Raw per-turn numbers are in `bench/results-native.json` and `bench/results-proxy.json`. Caveats: one run per arm; per-turn times vary by about a second between runs (an earlier native run totalled 178s); window and tool output sizes are chosen so both arms compact repeatedly; the summarizer in the proxy arm is a separate extra API call per compaction, so it spends more tokens than native.
+
+## Real coding task: the phase cube animation
+
+`demo/run.py native|proxy <id> 50000` runs one real `claude -p` session on a long coding task (`demo/task.txt`, `demo/SPEC.md`): read the phase game's source and the three.js post-processing sources, then build a looping 3d animation of its dimension shift on a cube, render frames with `demo/render.py` and fix what looks wrong. Same task, same model, same machine, five runs per arm run interleaved. The context window is scaled down to 50k (`CLAUDE_CODE_AUTO_COMPACT_WINDOW`, and the proxy window) so one task crosses it, as a much longer session would cross the real one. The game has no cube effect, so the closest equivalent was built: its colour-grade dimension shift and peek distortion on a cube.
+
+Wall-clock to a finished animation, in seconds (`demo/results/`):
+
+```
+native      259  341  207  227  257   median 257  mean 258
+precompact  268  131  241  406  175   median 241  mean 244
+```
+
+Native froze on compaction for 49 to 100 seconds per run (mean 73s, 2 to 3 compactions at 25 to 54s each); precompact froze for 0 seconds. The finish times overlap heavily: the median gap is 16s and both arms vary by more than that between runs, so five runs do not show a speedup. precompact runs made more tool calls on average (29 vs 22), so the wall-clock saved by not freezing was partly spent on extra work. All ten runs produced a working animation (frames rendered and inspected). `demo/video.py` builds the side-by-side gif from the median run of each arm.
+
+Bugs this real task exposed in the proxy, fixed along the way: agentic sessions have a single user prompt so there was nowhere to cut, the API requires system messages to directly precede an assistant message, and axum's 2MB default body limit rejected requests carrying screenshots.
