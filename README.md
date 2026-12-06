@@ -72,3 +72,17 @@ precompact, handover-style summary prompt       558  691  not finished after 150
 ```
 
 Precompact did not win on this task. Its sessions needed more commands (150 to 560 against 115 to 150) and compacted more often; the likely cause is that its summaries lose map knowledge the agent then re-explores, which three sessions cannot prove. The compaction itself never stopped the game in the precompact sessions, but the freeze it removes (about 15 to 25s a time) is small next to that variance. Sessions where the proxy settings differed (`s*`, `r*`, `m*` and others, with a smaller trigger) were calibration runs and are not in the table; one of them showed precompact compacting at a much lower context than native.
+
+## Deterministic compaction demo: a 192-step tutorial
+
+`demo4/` removes the randomness of the Minecraft-style demo. The world has fixed ore veins and no luck in it, and a solver (`demo4/solver.py`) plays it once with full knowledge and writes the exact command sequence to `demo4/script.json` (192 commands: wood, crafting table, wooden pickaxe, coal, stone pickaxe, iron, furnace, iron pickaxe, three diamonds, diamond pickaxe). The tutorial world (`demo4/build_mc.py` makes `demo4/mc` from `mc.base`) prints the next command after every step and accepts only that command, so every run needs the same 192 tool calls and the agent needs no memory to continue: only the compaction differs between the arms. Each output is a 161 by 69 character map, about 2k tokens, so context crosses the compaction point again and again. A command takes one second.
+
+Real interactive Claude Code sessions (`demo4/record.py`), native against through precompact, three runs per arm, interleaved. Native compacts at about 67k real tokens whatever `CLAUDE_CODE_AUTO_COMPACT_WINDOW` is set to, so precompact is set to 67k too (`PRECOMPACT_WINDOW=67000 PRECOMPACT_FRACTION=1`). Seconds from sending the prompt to each milestone, median of three:
+
+```
+                 wooden   stone   iron    diamond pickaxe
+claude code        113     214     343     580   (runs 580 572 586, 15 compactions each that stop the game)
+precompact          96     190     307     509   (runs 515 509 498, 26 to 28 compactions in the background)
+```
+
+Precompact is ahead at every milestone and the lead grows to 71s (12%). The spread inside an arm is under 15s, so the gap is far outside run-to-run noise. What is not controlled: model latency, and the proxy adds about 0.3s per step (median step 2.45s through it against 2.2s without), which is why the gain is smaller than the 127s native spends compacting. The task needs no memory, so this isolates the stall and does not test how well either summary preserves context (the Minecraft demo in `demo3/` did, and precompact lost there). Earlier runs on a smaller map and a shorter script were calibration and are not in the table. `demo4/video.py` replays the median run of each arm; `demo4/pin.py` keeps a run with its compaction times.

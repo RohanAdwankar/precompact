@@ -1,0 +1,1 @@
+Follow the guided tutorial in this folder. Run ./mc, then keep running exactly the command it says is next, one command per call (no scripts, loops or chained commands), until it says you have a diamond pickaxe. Do not read or change any other file. Do not stop to ask me anything.

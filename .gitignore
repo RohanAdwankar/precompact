@@ -4,3 +4,6 @@ demo/pinned/*/frames/
 demo2/runs/
 demo3/runs/
 __pycache__/
+demo4/runs/
+demo4/state.json
+demo4/mc.base.bak
