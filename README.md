@@ -56,3 +56,19 @@ claude code + precompact  299  419  259   median 299  mean 326   (2 to 3 backgro
 The gap between medians is 17s and the spread inside each arm is far larger, so three sessions do not show a speedup. Every session produced a game that starts and plays (pictures in the video, checked by hand).
 
 Two setup details matter. A custom `ANTHROPIC_BASE_URL` turns off Claude Code's deferred tool loading, which put 100k tokens in context from the first call until `ENABLE_TOOL_SEARCH=true` was set; the first two proxy sessions (discarded) ran that way. And Claude Code counts its own history, so the proxy arm is told its window is 1,000,000 tokens (it never compacts or warns) while precompact keeps what the API sees under 40k.
+
+## Long computer-use task: a diamond pickaxe in a Minecraft-like world
+
+`demo3/` has two real interactive Claude Code sessions (`demo3/record.py`) play a text-driven Minecraft-like simulation (`demo3/mc`: wood, crafting, mining, furnace, lava, caves, diamonds) one command per call, with the same prompt (`demo3/prompt.txt`), world and machine. Every command takes one second, like a game client. `demo3/video.py` replays the median session of each arm with the game drawn from the snapshots the world logged, the Claude Code terminal as a small inset, a clock, the steps to a diamond pickaxe and the compactions.
+
+Native Claude Code compacts when its context reaches about 67k real tokens whatever `CLAUDE_CODE_AUTO_COMPACT_WINDOW` is set to (30k and 50k gave the same), so precompact was set to compact at the same 67k (`PRECOMPACT_WINDOW=67000 PRECOMPACT_FRACTION=1`).
+
+Seconds from sending the prompt to holding the diamond pickaxe, three sessions per arm:
+
+```
+claude code                                     316  378  507      median 378, 1 to 3 compactions each (about 15 to 25s of waiting each)
+precompact, first summary prompt                415  441  788      median 441, 3 to 7 compactions each
+precompact, handover-style summary prompt       558  691  not finished after 1500s   4 to 17 compactions each
+```
+
+Precompact did not win on this task. Its sessions needed more commands (150 to 560 against 115 to 150) and compacted more often; the likely cause is that its summaries lose map knowledge the agent then re-explores, which three sessions cannot prove. The compaction itself never stopped the game in the precompact sessions, but the freeze it removes (about 15 to 25s a time) is small next to that variance. Sessions where the proxy settings differed (`s*`, `r*`, `m*` and others, with a smaller trigger) were calibration runs and are not in the table; one of them showed precompact compacting at a much lower context than native.
