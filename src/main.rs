@@ -7,7 +7,7 @@ use futures_util::StreamExt;
 use serde_json::{json, Value};
 use std::{collections::{hash_map::DefaultHasher, HashMap}, hash::{Hash, Hasher}, sync::{Arc, Mutex}, time::Instant};
 
-const SUMMARY_PROMPT: &str = "Write a summary of the conversation so far so work can continue from it alone. Cover the user's goals and instructions, decisions made, files and commands touched, current state, errors and fixes, and the next steps. Reply with the summary only.";
+const SUMMARY_PROMPT: &str = "Write the notes you would need to carry on this work exactly where it stands, as a handover to yourself. Include: the request in the user's words; what is done and what is left; the current state with exact values (positions, numbers, names, paths, inventories); what you learned about how things work (rules, limits, errors and what fixed them); what you tried that did not work; and the very next step. Be specific and keep exact numbers. Reply with the notes only.";
 
 struct Session {
     orig_k: usize,
@@ -25,6 +25,7 @@ struct App {
     http: reqwest::Client,
     upstream: String,
     limit: f64,
+    keep: f64,
     sessions: Mutex<HashMap<u64, Session>>,
 }
 
@@ -103,7 +104,7 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
     let started = Instant::now();
     let msgs = body["messages"].as_array().unwrap().clone();
     let had_summary = app.sessions.lock().unwrap()[&key].summary.is_some();
-    let keep = app.limit * 0.15 / ratio;
+    let keep = app.limit * app.keep / ratio;
     let result = async {
         let cut = cut_point(&msgs, keep).ok_or("nothing to compact")?;
         if msgs[..cut].iter().map(tokens).sum::<f64>() * ratio < app.limit * 0.1 {
@@ -206,6 +207,7 @@ async fn main() {
         http: reqwest::Client::new(),
         upstream: std::env::var("PRECOMPACT_UPSTREAM").unwrap_or("https://api.anthropic.com".into()),
         limit: env_f64("PRECOMPACT_WINDOW", 200_000.0) * env_f64("PRECOMPACT_FRACTION", 0.8),
+        keep: env_f64("PRECOMPACT_KEEP", 0.15),
         sessions: Mutex::new(HashMap::new()),
     });
     let addr = std::env::var("PRECOMPACT_LISTEN").unwrap_or("127.0.0.1:8899".into());

@@ -8,7 +8,7 @@ class Up(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["content-length"])))
-        last = body["messages"][-1]["content"]; summarizing = isinstance(last, str) and last.startswith("Write a summary")
+        last = body["messages"][-1]["content"]; summarizing = isinstance(last, str) and last.startswith("Write the notes")
         seen.append((summarizing, body["messages"]))
         if summarizing:
             time.sleep(1.5)
