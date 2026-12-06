@@ -106,7 +106,7 @@ def panel(im, d, x, label, r, t):
 def race(f):
     im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im); t = f / FPS * speed
     panel(im, d, 20, "claude code", runs["native"], t); panel(im, d, 980, "claude code + precompact", runs["proxy"], t)
-    text(d, (W // 2, 1050), f"two real Claude Code sessions, replayed at {speed:.0f}x. the world is a simulation, one second per command, and the next command is always printed. context is compacted at about 67k tokens", 18, DIM, "mm")
+    text(d, (W // 2, 1050), f"real sessions at {speed:.0f}x. controlled environment: same 192 steps for both, so the only difference is the compaction freeze", 18, DIM, "mm")
     return im
 
 def intro(f):
