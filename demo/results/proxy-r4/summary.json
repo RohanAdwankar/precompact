@@ -1,0 +1,11 @@
+{
+ "arm": "proxy",
+ "run": "r4",
+ "window": "50000",
+ "wall_secs": 406.0,
+ "compactions": 0,
+ "compact_ms": [],
+ "tool_calls": 33,
+ "cube_exists": true,
+ "native_boundaries_in_log": 0
+}

@@ -1,0 +1,164 @@
+[
+ {
+  "t": 2.0,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "cat SPEC.md && ls && ls lib tests app && wc -l lib/* tests/* app/page."
+ },
+ {
+  "t": 3.8,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "cat README.md app/page.tsx tests/*.mjs render.py; for f in lib/post.ts"
+ },
+ {
+  "t": 5.4,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "for f in lib/post.ts lib/toon.ts lib/materials.ts lib/noise.ts lib/sky"
+ },
+ {
+  "t": 5.8,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "cat lib/world.ts; sed -n 1,87p app/page.tsx; cat tests/*.mjs | head -6"
+ },
+ {
+  "t": 8.3,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/native-r5/work/lib/game.ts"
+ },
+ {
+  "t": 9.3,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "grep -n \"post\\.\\|makePost\\|fog\\|Fog\\|toneMapping\\|setPixelRatio\\|Hemis"
+ },
+ {
+  "t": 14.8,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/native-r5/work/lib/game.ts"
+ },
+ {
+  "t": 15.5,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "grep -n \"registry\\|opacity\\|ghost\" lib/game.ts | head -30; sed -n 400,"
+ },
+ {
+  "t": 64.9,
+  "kind": "compact",
+  "ms": 49223
+ },
+ {
+  "t": 70.2,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "P=node_modules/three/examples/jsm/postprocessing; wc -l $P/{EffectComp"
+ },
+ {
+  "t": 70.6,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "cat lib/toon.ts; cat lib/materials.ts | head -120; git remote -v"
+ },
+ {
+  "t": 139.4,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "mkdir -p cube && cat > cube/index.html <<'EOF'\n<!doctype html>\n<meta c"
+ },
+ {
+  "t": 223.9,
+  "kind": "compact",
+  "ms": 41152
+ },
+ {
+  "t": 225.8,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/native-r5/work/shots/t0.5.png"
+ },
+ {
+  "t": 226.2,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/native-r5/work/shots/t3.3.png"
+ },
+ {
+  "t": 226.5,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/native-r5/work/shots/t6.3.png"
+ },
+ {
+  "t": 226.8,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/native-r5/work/shots/t8.png"
+ },
+ {
+  "t": 232.0,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "sed -i 's/bigMat = toon(0xffffff)/bigMat = toon(0xf4f1ea)/; /bigMat.co"
+ },
+ {
+  "t": 232.3,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/native-r5/work/shots/t3.3.png"
+ },
+ {
+  "t": 232.6,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/native-r5/work/shots/t9.3.png"
+ },
+ {
+  "t": 252.1,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "git add cube && git commit -q -m \"Add cube loop: toon cube over noise "
+ },
+ {
+  "t": 256.5,
+  "kind": "result",
+  "text": "I built `cube/index.html` and `cube/main.js`: a toon cube floating over the game's noise terrain, under the game's sky and lighting. Five small cubes orbit it, and it loops for 15 s through five dimen",
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 122400,
+   "cache_read_input_tokens": 318269,
+   "output_tokens": 14949,
+   "output_tokens_details": {
+    "thinking_tokens": 4612
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 122400,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 526,
+     "cache_read_input_tokens": 40836,
+     "cache_creation_input_tokens": 371,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 371
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard"
+  }
+ }
+]

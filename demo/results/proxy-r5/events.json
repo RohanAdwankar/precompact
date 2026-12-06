@@ -1,0 +1,178 @@
+[
+ {
+  "t": 1.9,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "cat SPEC.md && ls && ls lib tests && wc -l README.md app/page.tsx test"
+ },
+ {
+  "t": 3.9,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "cat README.md app/page.tsx tests/*.mjs; for f in lib/toon.ts lib/mater"
+ },
+ {
+  "t": 4.6,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "cat lib/world.ts; cd node_modules/three/examples/jsm/postprocessing &&"
+ },
+ {
+  "t": 6.4,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "for f in lib/toon.ts lib/materials.ts lib/noise.ts lib/post.ts lib/sky"
+ },
+ {
+  "t": 9.8,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "grep -n \"post\\.\\|makePost\\|WebGLRenderer\\|toneMapping\\|setPixelRatio\\|"
+ },
+ {
+  "t": 10.6,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "grep -n \"groundTexture\\|CircleGeometry\\|PlaneGeometry\\|terrainY\\|PALET"
+ },
+ {
+  "t": 11.3,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "cd /home/rohan/precompact/demo/runs/proxy-r5/work/node_modules/three/e"
+ },
+ {
+  "t": 14.8,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "sed -n 66,100p lib/game.ts | cut -c1-260; sed -n 1130,1156p lib/game.t"
+ },
+ {
+  "t": 89.9,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "mkdir -p cube && cat > cube/index.html <<'EOF'\n<!doctype html>\n<html>\n"
+ },
+ {
+  "t": 134.8,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/proxy-r5/work/shots/t0.5.png"
+ },
+ {
+  "t": 135.0,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/proxy-r5/work/shots/t1.2.png"
+ },
+ {
+  "t": 135.3,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/proxy-r5/work/shots/t3.1.png"
+ },
+ {
+  "t": 135.6,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/proxy-r5/work/shots/t4.5.png"
+ },
+ {
+  "t": 136.0,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/proxy-r5/work/shots/t6.4.png"
+ },
+ {
+  "t": 136.3,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/proxy-r5/work/shots/t9.1.png"
+ },
+ {
+  "t": 136.6,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/proxy-r5/work/shots/t9.9.png"
+ },
+ {
+  "t": 136.9,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/proxy-r5/work/shots/t12.7.png"
+ },
+ {
+  "t": 137.2,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/proxy-r5/work/shots/t14.8.png"
+ },
+ {
+  "t": 148.1,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "sed -i 's| - Math.PI / 2 \\* 0 + 0.4|+ 0.4|; s|(cur + e) \\* Math.PI / 2"
+ },
+ {
+  "t": 148.5,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/proxy-r5/work/shots/t3.3.png"
+ },
+ {
+  "t": 148.8,
+  "kind": "tool",
+  "name": "Read",
+  "arg": "/home/rohan/precompact/demo/runs/proxy-r5/work/shots/t12.3.png"
+ },
+ {
+  "t": 168.1,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "git add cube && git commit -q -m \"Add phasing cube demo\n\nA toon-shaded"
+ },
+ {
+  "t": 171.1,
+  "kind": "tool",
+  "name": "Bash",
+  "arg": "git rev-parse --show-toplevel; git ls-files | head -3; git log --oneli"
+ },
+ {
+  "t": 174.4,
+  "kind": "result",
+  "text": "The work directory sits inside an outer repo (`/home/rohan/precompact`) that gitignores `demo/runs`, so it has no repo of its own. I'm leaving the files uncommitted rather than force-adding them to th",
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 106623,
+   "cache_read_input_tokens": 1013058,
+   "output_tokens": 16715,
+   "output_tokens_details": {
+    "thinking_tokens": 4831
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 106623,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 276,
+     "cache_read_input_tokens": 123082,
+     "cache_creation_input_tokens": 257,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 257
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard"
+  }
+ }
+]
