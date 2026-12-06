@@ -8,7 +8,7 @@ class Up(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["content-length"])))
-        summarizing = body["messages"][-1]["content"].startswith("Write a summary")
+        last = body["messages"][-1]["content"]; summarizing = isinstance(last, str) and last.startswith("Write a summary")
         seen.append((summarizing, body["messages"]))
         if summarizing:
             time.sleep(1.5)
@@ -40,7 +40,23 @@ try:
     call(full)
     sent = seen[-1][1]
     assert len(sent) < len(full) and "SUMMARY" in sent[0]["content"], "summary not spliced in"
-    assert sent[-1] == full[-1] and sent[2:] == full[len(full) - len(sent) + 2:], "recent messages not preserved verbatim"
+    assert sent[-1] == full[-1] and sent[1:] == full[len(full) - len(sent) + 1:], "recent messages not preserved verbatim"
+    # an agentic session: one user prompt, then only tool_use / tool_result pairs
+    def agentic(n):
+        msgs = [{"role": "user", "content": "do the task"}]
+        for i in range(n):
+            msgs += [{"role": "assistant", "content": [{"type": "tool_use", "id": f"t{i}", "name": "Bash", "input": {"command": "x" * 400}}]},
+                     {"role": "user", "content": [{"type": "tool_result", "tool_use_id": f"t{i}", "content": "y" * 400}]}]
+        return msgs
+    for n in range(1, 14): call(agentic(n))
+    time.sleep(2)
+    call(agentic(14))
+    sent = next(m for summ, m in reversed(seen) if not summ)
+    assert len(sent) < 29 and "SUMMARY" in sent[0]["content"], "agentic session was not compacted"
+    roles = [m["role"] for m in sent]
+    assert all(a != b for a, b in zip(roles, roles[1:])), f"roles stopped alternating: {roles}"
+    ids = [b["id"] for m in sent if m["role"] == "assistant" for b in m["content"]]
+    assert ids == [b["tool_use_id"] for m in sent[1:] if m["role"] == "user" for b in m["content"]], "tool_use and tool_result no longer pair up"
     call([{"role": "user", "content": "q0 " + "x" * 400}, {"role": "assistant", "content": "different"}, {"role": "user", "content": "new"}])
     call(full[:1] + [{"role": "assistant", "content": "rewritten"}] + full[2:])
     assert "SUMMARY" not in json.dumps(seen[-1][1]), "stale summary applied after history changed"

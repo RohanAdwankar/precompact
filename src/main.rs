@@ -60,14 +60,12 @@ fn tokens(v: &Value) -> f64 {
     serde_json::to_vec(v).unwrap().len() as f64 / 4.0
 }
 
-fn summary_pair(s: &str) -> [Value; 2] {
-    [
-        json!({"role": "user", "content": format!("Summary of the earlier conversation:\n\n{s}")}),
-        json!({"role": "assistant", "content": "Understood, continuing from the summary."}),
-    ]
+fn summary_message(s: &str) -> Value {
+    json!({"role": "user", "content": format!("Summary of the earlier conversation:\n\n{s}")})
 }
 
-/// A cut is valid before a user message that carries no tool_result, so tool pairs stay intact.
+/// A cut is valid before an assistant message: its tool_use stays with the tool_result that follows it,
+/// and the summary (a user message) then precedes it, so roles still alternate.
 fn cut_point(msgs: &[Value], keep_tokens: f64) -> Option<usize> {
     let mut tail = 0.0;
     let mut cut = msgs.len();
@@ -76,8 +74,7 @@ fn cut_point(msgs: &[Value], keep_tokens: f64) -> Option<usize> {
         if tail > keep_tokens {
             break;
         }
-        let plain = m["role"] == "user" && !m["content"].as_array().is_some_and(|b| b.iter().any(|b| b["type"] == "tool_result"));
-        if plain && i >= 2 {
+        if m["role"] == "assistant" && i >= 2 {
             cut = i;
         }
     }
@@ -124,7 +121,7 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
     s.pending = false;
     match result {
         Ok((cut, text)) => {
-            let new_k = s.orig_k + cut - if had_summary { 2 } else { 0 };
+            let new_k = s.orig_k + cut - usize::from(had_summary);
             s.orig_k = new_k;
             s.prefix_hash = hash_json(&orig[..new_k]);
             s.summary = Some(text);
@@ -153,7 +150,7 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 }
                 let mut eff = orig.clone();
                 if let Some(sum) = &s.summary {
-                    eff.splice(..s.orig_k, summary_pair(sum));
+                    eff.splice(..s.orig_k, [summary_message(sum)]);
                 }
                 v["messages"] = Value::Array(eff);
                 raw = tokens(&v);
