@@ -59,6 +59,7 @@ try:
     assert all(b["role"] != "system" or a["role"] == "user" and nxt["role"] == "assistant" for a, b, nxt in zip(sent, sent[1:], sent[2:])), "system message misplaced"
     ids = [b["id"] for m in sent if m["role"] == "assistant" for b in m["content"]]
     assert ids == [b["tool_use_id"] for m in sent[1:] if m["role"] == "user" for b in m["content"]], "tool_use and tool_result no longer pair up"
+    call([{"role": "user", "content": "z" * 3_000_000}])  # over axum's default 2MB body limit
     call([{"role": "user", "content": "q0 " + "x" * 400}, {"role": "assistant", "content": "different"}, {"role": "user", "content": "new"}])
     call(full[:1] + [{"role": "assistant", "content": "rewritten"}] + full[2:])
     assert "SUMMARY" not in json.dumps(seen[-1][1]), "stale summary applied after history changed"

@@ -1,7 +1,7 @@
 //! Proxy between Claude Code and the Anthropic API that compacts in the background.
 //! Claude Code resends the full history on every call, so once a summary of an old prefix
 //! is ready the proxy swaps that prefix for the summary on each later request.
-use axum::{body::Body, extract::State, http::{HeaderMap, Method, Uri}, response::Response, Router};
+use axum::{body::Body, extract::DefaultBodyLimit, extract::State, http::{HeaderMap, Method, Uri}, response::Response, Router};
 use bytes::Bytes;
 use futures_util::StreamExt;
 use serde_json::{json, Value};
@@ -209,5 +209,5 @@ async fn main() {
     });
     let addr = std::env::var("PRECOMPACT_LISTEN").unwrap_or("127.0.0.1:8899".into());
     eprintln!("precompact: listening on {addr}, run claude with ANTHROPIC_BASE_URL=http://{addr}");
-    axum::serve(tokio::net::TcpListener::bind(addr).await.unwrap(), Router::new().fallback(proxy).with_state(app)).await.unwrap();
+    axum::serve(tokio::net::TcpListener::bind(addr).await.unwrap(), Router::new().fallback(proxy).layer(DefaultBodyLimit::disable()).with_state(app)).await.unwrap();
 }
