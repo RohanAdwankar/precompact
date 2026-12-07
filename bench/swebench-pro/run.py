@@ -11,6 +11,7 @@ SBP = os.environ.get("SBP", f"{SCRATCH}/os")
 CC = os.environ.get("CC", f"{SCRATCH}/cc.tar")
 BIN = os.environ.get("PC_BIN", os.path.expanduser("~/precompact/target/release/precompact"))
 TRIGGER = os.environ.get("TRIGGER", "67000")  # claude code compacts natively at about 67k real tokens whatever the window setting
+WINDOW = os.environ.get("WINDOW", "50000")  # CLAUDE_CODE_AUTO_COMPACT_WINDOW for the native arm; at the default window haiku never compacted on a 76k-token run
 TIMEOUT = int(os.environ.get("AGENT_TIMEOUT", "1800"))
 out, arms, reps, only = sys.argv[1], sys.argv[2].split(","), int(sys.argv[3]), sys.argv[4:]
 token = re.search(r"^CLAUDE_CODE_OAUTH_TOKEN=(.*)$", open(os.path.expanduser("~/.config/oxroute/env")).read(), re.M).group(1).strip("'\"")
@@ -26,9 +27,10 @@ def run(task, arm, rep):
     if sh("docker", "image", "inspect", img).returncode: sh("docker", "pull", img)
     cid = sh("docker", "run", "-d", "--cpus", "2", "--memory", "5g", img, "sleep", "infinity").stdout.strip()
     try:
-        sh("docker", "cp", CC, f"{cid}:/tmp/cc.tar"); sh("docker", "exec", cid, "sh", "-c", "mkdir -p /opt/cc && tar -C /opt/cc -xf /tmp/cc.tar && rm /tmp/cc.tar")
+        # glibc images get the prebuilt node + claude code tar; musl (alpine) images install the same claude code version with their own node
+        sh("docker", "cp", CC, f"{cid}:/tmp/cc.tar"); sh("docker", "exec", cid, "sh", "-c", "mkdir -p /opt/cc && if [ -f /etc/alpine-release ]; then npm install -g @anthropic-ai/claude-code@2.1.337 --prefix /opt/cc; else tar -C /opt/cc -xf /tmp/cc.tar; fi; rm /tmp/cc.tar")
         sh("docker", "cp", f"{tdir}/instruction.md", f"{cid}:/tmp/instruction.md")
-        env = {"CLAUDE_CODE_OAUTH_TOKEN": token, "ANTHROPIC_MODEL": "claude-haiku-4-5", "IS_SANDBOX": "1", "ENABLE_TOOL_SEARCH": "true", "PATH": "/opt/cc/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"}
+        env = {"CLAUDE_CODE_OAUTH_TOKEN": token, "ANTHROPIC_MODEL": "claude-haiku-4-5", "IS_SANDBOX": "1", "CLAUDE_CODE_AUTO_COMPACT_WINDOW": WINDOW, "ENABLE_TOOL_SEARCH": "true", "PATH": "/opt/cc/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"}
         pre = ""
         if arm == "proxy":
             sh("docker", "cp", BIN, f"{cid}:/opt/precompact")
@@ -43,10 +45,10 @@ def run(task, arm, rep):
         g = sh("docker", "exec", cid, "bash", "/tests/test.sh"); open(f"{d}/grade.txt", "w").write(g.stdout[-3000:] + g.stderr[-1000:])
         reward = sh("docker", "exec", cid, "cat", "/logs/verifier/reward.txt").stdout.strip()
     finally:
-        sh("docker", "rm", "-f", cid)
+        sh("docker", "rm", "-f", cid); sh("docker", "rmi", img)  # images are about 5 GB each, so they are pulled per run and dropped after
     lines = [json.loads(l) for l in open(f"{d}/agent.jsonl") if l.startswith("{")] if os.path.exists(f"{d}/agent.jsonl") else []
     res = next((l for l in reversed(lines) if l.get("type") == "result"), {})
-    sessions = [json.loads(l) for f in subprocess.check_output(["find", f"{d}/projects", "-name", "*.jsonl"], text=True).split() for l in open(f) if l.startswith("{")]
+    sessions = [json.loads(l) for f in subprocess.run(["find", f"{d}/projects", "-name", "*.jsonl"], capture_output=True, text=True).stdout.split() for l in open(f) if l.startswith("{")]
     pl = open(f"{d}/proxy.log").read() if os.path.exists(f"{d}/proxy.log") else ""
     r = dict(task=task, arm=arm, rep=rep, wall=round(wall, 1), timeout=wall >= TIMEOUT - 2, resolved=reward == "1", turns=res.get("num_turns"), cost_usd=res.get("total_cost_usd"),
              native_compactions=sum(s.get("subtype") == "compact_boundary" for s in sessions), proxy_compactions=pl.count("compacted conversation in"), peak_input=max([sum(s["message"]["usage"].get(k, 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")) for s in sessions if s.get("type") == "assistant" and "usage" in s.get("message", {})] or [0]))
