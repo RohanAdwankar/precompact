@@ -1,7 +1,7 @@
 #!/bin/sh
+# usage: batch.sh LABEL...   (e.g. n1 p1 n2); runs one session at a time, native for n*, proxy for p*
 cd "$(dirname "$0")"
-for i in 1 2 3; do
-  for a in native proxy; do
-    uv run --with pyte python record.py $a ottd-$(echo $a | cut -c1)${i} 60000 1800 67000 > /tmp/ottd-$a$i.out 2>&1
-  done
+for l in "$@"; do
+  a=native; [ "${l%${l#?}}" = p ] && a=proxy
+  uv run --with pyte python record.py $a ottd2-$l 60000 5400 67000 > /dev/null 2>&1
 done

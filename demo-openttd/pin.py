@@ -1,5 +1,5 @@
 """Copy a finished run into recordings/<label> with what video.py needs. usage: uv run python pin.py native|proxy <label>"""
-import glob, json, os, shutil, sys
+import glob, json, os, re, shutil, sys
 from datetime import datetime
 from pathlib import Path
 arm, label = sys.argv[1:3]
@@ -13,7 +13,7 @@ for c in calls:
     kv = dict(p.split("=") for p in st.split()[1:]); y, m, d = map(int, kv["date"].split("-"))
     snaps.append({"t": round(c["t"] - t0, 2), "cmd": c["cmd"], "date": kv["date"], "day": (y - 1950) * 372 + (m - 1) * 31 + d, "money": int(kv["money"]), "loan": int(kv["loan"]), "net": int(kv["net"]),
                   "planes": sum(l.startswith("plane ") for l in c["out"]), "airports": sum(l.startswith("airport ") for l in c["out"]),
-                  "ap": {l.split()[1]: [int(v) for v in l.split(" at=")[1].split()[0].split(",")] for l in c["out"] if l.startswith("airport ")}, "routes": sorted({l.split("route=")[1].split()[0] for l in c["out"] if l.startswith("plane ")})})
+                  "towns": {m[1]: [int(m[3]), int(m[4]), int(m[5]), m[2]] for m in (re.match(r"town (\d+) (.+) pop=(\d+) at=(\d+),(\d+)", l) for l in c["out"]) if m}, "ap": {l.split()[1]: [int(v) for v in l.split(" at=")[1].split()[0].split(",")] for l in c["out"] if l.startswith("airport ")}, "routes": sorted({l.split("route=")[1].split()[0] for l in c["out"] if l.startswith("plane ")})})
 spans = []
 if arm == "native":
     ts = lambda x: datetime.fromisoformat(x.replace("Z", "+00:00")).timestamp()

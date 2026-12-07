@@ -122,3 +122,20 @@ claude code + precompact  371  247  355    median 355   (8 to 16 background comp
 Every precompact run finished before every native run. Native spent about 130s of the median run frozen on compaction; the proxy adds about 0.15s per call. Final net worth differs between runs because the agent chooses its own routes (native 54k, 99k, 130k; precompact 85k, 125k, 50k), so net worth is not a result of this comparison.
 
 Findings kept from earlier setups: with a shorter per-call report (airports and planes only, about 4 native compactions per run) precompact was ahead by 7% at the median and the ranges overlapped (native 355, 409, 371; precompact 345, 360, 303); a first attempt with the same short report had one precompact run invalid because another proxy held port 8899. Native compaction lost no game state in any session: every call reprints the state, so no re-queries or errors followed a compaction. The task isolates the stall, not summary quality.
+
+### Town growth, 1950 to 2000
+
+The 1953 run above was judged too arbitrary and visually static, so `demo-openttd` was redone as a 50 game-year run on the same fixed seed (1234) with the town growth setting at very fast (`town_growth_rate = 4`). `prompt.txt` now asks for the largest combined population of the three biggest towns at 2000-01-01; `advance` takes up to 90 days; towns only grow when served by stations, so the agent decides which towns to connect and when (unserved, the biggest town goes from 2.0k to 3.3k people in 50 years; served, towns pass 25k to 40k and fill with skyscrapers). OpenTTD's script API has no building-height query, so the metric is population of the three biggest towns, and `render.py` replays a run's commands (the game is deterministic) to take real screenshots of Wennington, Ponston and Chintborough for the video. Every `./ttd` call prints towns, aircraft models, airports and planes, so context grows by several thousand tokens a call: native compacted 23 to 77 times per session and froze for 250 to 937s, precompact never froze.
+
+Three interleaved pairs, seconds after the prompt:
+
+```
+                                   native             precompact
+people in 3 towns reach 20,000     389  335  369      235  201  212
+people in 3 towns reach 40,000     687  571  672      330  299  332
+people in 3 towns reach 60,000     993  609  952      456  435  493
+reach 2000                         1984 751  1608     705  810  713
+native compactions per session      77   23   68       -    -    -   (precompact 26, 28, 27 in the background)
+```
+
+Precompact reached every population milestone first in all three pairs (median 40,000 at 330s against 672s). Reaching 2000 was faster in two of three pairs; in pair 2 native was faster (751s against 810s) because that precompact agent made 346 calls against 286 and the per-call time without freezes was 2.3s against 1.75s (proxy overhead plus longer outputs). The agents also choose different strategies (final airports native 8, 4, 4; precompact 8, 8, 7), so the gap is compaction time plus strategy variance, and native ended with more people in two runs because it kept playing longer. `video.py` shows the median run of each arm as a side-by-side timelapse. The earlier 1953 flat-map results (precompact median 355s against native 456s, and the shorter-report +7% batch) are kept above as separate findings; the airport overlay in that 1953 video used a mirrored map projection, so its markers sat on the wrong side of the map.

@@ -50,7 +50,7 @@ def run(cmds, ticks, new=False):
     return [l.split(" OUT ", 1)[1] for l in (r.stdout + r.stderr).splitlines() if " OUT " in l]
 
 
-END_YEAR = 1953
+END_YEAR = 2000
 
 
 def cli(argv):
@@ -61,13 +61,13 @@ def cli(argv):
         argv = ["state"]
     name, args = argv[0], [int(a) for a in argv[1:]]
     if name == "advance":
-        args = [max(1, min(args[0], 5))]
+        args = [max(1, min(args[0], 90))]
     query = name in ("towns", "models", "state")
     out = run([[name, *args]] + ([["state"]] if query and name != "state" else []), TICKS_PER_DAY * args[0] if name == "advance" else 0)
     year = int([l for l in out if l.startswith("state")][-1].split("date=")[1].split("-")[0])
     print("\n".join(out))
     if year >= END_YEAR:
-        print("FINISHED: the game reached 1953-01-01. Report the final company value and stop.")
+        print("FINISHED: the game reached 2000-01-01. Report the final populations and stop.")
     with open(WS / "log.jsonl", "a") as f:
         f.write(json.dumps({"t": time.time(), "cmd": argv, "out": out}) + "\n")
 

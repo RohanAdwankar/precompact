@@ -72,7 +72,7 @@ def finished():
     f = session_log()
     if not f or not (sim / "log.jsonl").exists(): return False
     last = [x for x in json.loads(open(sim / "log.jsonl").readlines()[-1])["out"] if x.startswith("state")][0]
-    return int(last.split("date=")[1].split("-")[0]) >= 1953 and time.time() - os.path.getmtime(f) > 6
+    return int(last.split("date=")[1].split("-")[0]) >= 2000 and time.time() - os.path.getmtime(f) > 6
 try: wait_for(finished, max_secs, "the session to finish"); finished_ok = True
 except SystemExit: finished_ok = False
 end = time.time() - start
