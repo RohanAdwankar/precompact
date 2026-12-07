@@ -6,7 +6,7 @@ a local proxy that compacts claude code's context in the background, so a sessio
 
 ## demo
 
-two claude code sessions play the same openttd game (same seed, same tools, same prompt, 1950 to 2000), one with native compaction and one behind precompact. both terminals are shown, a bubble marks each compaction, and the chart plots the people living in the three biggest towns over time. both sessions start together on one real clock: when precompact reaches 2000 with 70,187 people, native is at 1972 with 43,694.
+two claude code sessions play the same openttd game (same seed, same tools, same prompt, 1950 to 2000), one with native compaction and one behind precompact. both terminals are shown, a bubble marks each compaction, and the chart plots the people living in the three biggest towns over time. both sessions start together on one real clock: when precompact reaches 2000 with 70,187 people, native is at 1972 with 43,694. the video ends on a card with the time each took to reach 2000: 26:48 for claude code and 11:53 for claude code + precompact.
 
 setup: openttd 15.1 headless, town growth very fast, the agent picks which towns to connect and when. native compacted 68 times in this run and paused on each, precompact compacted 27 times in the background. details in [docs/results.md](docs/results.md).
 
