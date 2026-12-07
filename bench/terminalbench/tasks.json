@@ -1,0 +1,85 @@
+{
+  "seed": 20261207,
+  "total": 241,
+  "by_difficulty": {
+    "easy": 64,
+    "medium": 120,
+    "hard": 57
+  },
+  "excluded_network": 28,
+  "excluded_gpu": 3,
+  "eligible_medium": 105,
+  "eligible_hard": 50,
+  "selected": [
+    {
+      "id": "solve-sudoku",
+      "difficulty": "medium",
+      "category": "games",
+      "network": false,
+      "gpu": false
+    },
+    {
+      "id": "fibonacci-server",
+      "difficulty": "medium",
+      "category": "software-engineering",
+      "network": false,
+      "gpu": false
+    },
+    {
+      "id": "tree-directory-parser",
+      "difficulty": "medium",
+      "category": "file-system",
+      "network": false,
+      "gpu": false
+    },
+    {
+      "id": "train-bpe-tokenizer",
+      "difficulty": "medium",
+      "category": "model-training",
+      "network": false,
+      "gpu": false
+    },
+    {
+      "id": "deterministic-tarball",
+      "difficulty": "medium",
+      "category": "reproducible-builds",
+      "network": false,
+      "gpu": false
+    },
+    {
+      "id": "install-windows-xp",
+      "difficulty": "hard",
+      "category": "system-administration",
+      "network": false,
+      "gpu": false
+    },
+    {
+      "id": "mcmc-sampling-stan",
+      "difficulty": "hard",
+      "category": "data-science",
+      "network": false,
+      "gpu": false
+    },
+    {
+      "id": "sparql-university",
+      "difficulty": "hard",
+      "category": "data-querying",
+      "network": false,
+      "gpu": false
+    },
+    {
+      "id": "llm-inference-batching-scheduler",
+      "difficulty": "hard",
+      "category": "machine-learning",
+      "network": false,
+      "gpu": false
+    },
+    {
+      "id": "rare-mineral-allocation",
+      "difficulty": "hard",
+      "category": "mathematics",
+      "network": false,
+      "gpu": false
+    }
+  ]
+}
