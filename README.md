@@ -107,3 +107,18 @@ precompact    115  234  352  472  587    (runs to the tower 601 587 579, 18 to 2
 ```
 
 Precompact is ahead at every milestone and finishes 61s (9%) sooner; the spread inside an arm is under 35s. Disclosed: the freeze per native compaction is about 8s net, not 20s or more; precompact compacts about twice as often because it starts summaries early; the proxy adds about 0.3s per step; model latency is not controlled. An earlier precompact session (b1) was thrown away because another session's proxy was already bound to port 8899, so it ran against that one; the demo6 runs use a port of their own. `demo6/video.py` replays the median run of each arm. The earlier Minecraft (`demo3/`), tutorial (`demo4/`) and migration (`demo5/`) results stay as separate findings above.
+
+## Long deterministic task: an OpenTTD airline, 1950 to 1953
+
+`demo-openttd/` has real interactive Claude Code sessions run an airline in real OpenTTD 15.1 (headless, installed without root by unpacking the debs into `demo-openttd/root`). `ttd.py` is a stateless runner: each `./ttd` call loads the savegame, a GameScript acting as the company executes one command (towns, models, airport, buy, sell, loan, advance up to 5 days), the null video driver simulates the ticks and the game is saved again. The same seed and command log gave byte-identical results, and the choices matter (same seed, three planes, one year: 227k cash on a far big-town route against 201k on a near one). Setup: 1950 start, 128x128 flat map, no industries, no breakdowns or disasters, passenger generation x4, an idle AI holds the company slot. Every call prints towns, aircraft models, airports and planes, so context fills fast. The prompt is `demo-openttd/prompt.txt`; the goal is the highest net worth (cash minus loan plus aircraft value) at 1953-01-01, about 207 calls. `record.py` and `batch.sh` run three native and three precompact sessions interleaved (precompact on its own port, 67k trigger like native); `render.py` replays a run's commands to take real map screenshots and `video.py` builds the side-by-side video.
+
+Seconds to reach 1953, three sessions per arm:
+
+```
+claude code               456  462  441    median 456   (8 to 11 compactions, 12s of waiting each)
+claude code + precompact  371  247  355    median 355   (8 to 16 background compactions)
+```
+
+Every precompact run finished before every native run. Native spent about 130s of the median run frozen on compaction; the proxy adds about 0.15s per call. Final net worth differs between runs because the agent chooses its own routes (native 54k, 99k, 130k; precompact 85k, 125k, 50k), so net worth is not a result of this comparison.
+
+Findings kept from earlier setups: with a shorter per-call report (airports and planes only, about 4 native compactions per run) precompact was ahead by 7% at the median and the ranges overlapped (native 355, 409, 371; precompact 345, 360, 303); a first attempt with the same short report had one precompact run invalid because another proxy held port 8899. Native compaction lost no game state in any session: every call reprints the state, so no re-queries or errors followed a compaction. The task isolates the stall, not summary quality.

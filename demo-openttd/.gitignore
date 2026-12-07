@@ -1,0 +1,8 @@
+root/
+vendor/
+runs/
+runs-work/
+out/
+batch*/
+recordings/
+__pycache__/
