@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""A signposted maze: deliver your parcel to the tower. Run ./maze, then ./maze go north|south|east|west."""
+import json, os, sys, time
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+M = json.load(open(f"{HERE}/maze.json")); STATE = f"{HERE}/state.json"; LOG = f"{HERE}/log.jsonl"
+D = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}; W, H = M["w"], M["h"]; PARCEL = M["mine"]
+BRIEF = (f"Maze of signposts. You carry parcel {PARCEL} and must get it to the tower. Every cell has a signpost that tells each parcel number where to go; "
+         f"follow the line for your own parcel. Move one cell at a time with: ./maze go north|south|east|west. Run ./maze brief to read this again.")
+
+def load():
+    return json.load(open(STATE)) if os.path.exists(STATE) else {"pos": M["start"], "steps": 0, "seen": [M["start"]], "recent": []}
+
+def sign(pos):
+    s = M["signs"].get(f"{pos[0]},{pos[1]}")
+    return None if s is None else "; ".join(f"parcel {p} {d}" for p, d in s.items())
+
+def explored(S):
+    seen = {tuple(c) for c in S["seen"]}; px, py = S["pos"]; rows = []
+    for y in range(H):
+        top = bot = ""
+        for x in range(W):
+            if (x, y) in seen:
+                ex = M["open"][f"{x},{y}"]
+                top += "####" if "north" not in ex else "#   "; bot += ("  @ " if (x, y) == (px, py) else " .  ") if "east" in ex else ("  @#" if (x, y) == (px, py) else " . #")
+            else: top += "####"; bot += "####"
+        rows += [top, bot]
+    return "\n".join(r.rstrip() for r in rows)
+
+def show(S, msg):
+    x, y = S["pos"]; ex = M["open"][f"{x},{y}"]
+    out = [msg] if msg else []
+    if [x, y] == M["exit"]: out.append(f"You reached the tower after {S['steps']} moves. Parcel {PARCEL} delivered.")
+    else:
+        out.append(f"Move {S['steps']}. Open ways: {', '.join(sorted(ex))}.\nSignpost here: {sign([x, y])}.")
+        if S["recent"]: out.append("Your last moves:\n" + "\n".join(S["recent"][-24:]))
+        out.append("Explored so far (@ is you):\n" + explored(S))
+    print("\n".join(out))
+
+def main():
+    S = load(); cmd = sys.argv[1] if len(sys.argv) > 1 else "brief"
+    if cmd == "go" and len(sys.argv) > 2 and S["pos"] != M["exit"]:
+        time.sleep(1.0)  # walking takes a second
+        d = sys.argv[2]; x, y = S["pos"]
+        if d not in M["open"].get(f"{x},{y}", []): show(S, f"There is a wall to the {d}."); return
+        sg = M["signs"].get(f"{x},{y}", {}); want = sg.get(PARCEL)
+        S["pos"] = [x + D[d][0], y + D[d][1]]; S["steps"] += 1
+        if S["pos"] not in S["seen"]: S["seen"].append(S["pos"])
+        S["recent"].append(f"  move {S['steps']}: at ({x},{y}) the line for your parcel said {want}; you went {d}"); json.dump(S, open(STATE, "w"))
+        with open(LOG, "a") as f: f.write(json.dumps({"t": time.time(), "step": S["steps"], "from": [x, y], "to": S["pos"], "sign": sg.get(PARCEL), "went": d, "right": d == want, "total": len(M["path"]) - 1}) + "\n")
+        show(S, ""); return
+    show(S, BRIEF if cmd == "brief" else "")
+
+main()
