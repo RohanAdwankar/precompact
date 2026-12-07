@@ -88,3 +88,22 @@ precompact          96     190     307     509   (runs 515 509 498, 26 to 28 com
 Precompact is ahead at every milestone and the lead grows to 71s (12%). The spread inside an arm is under 15s, so the gap is far outside run-to-run noise. What is not controlled: model latency, and the proxy adds about 0.3s per step (median step 2.45s through it against 2.2s without), which is why the gain is smaller than the 127s native spends compacting. The task needs no memory, so this isolates the stall and does not test how well either summary preserves context (the Minecraft demo in `demo3/` did, and precompact lost there). Earlier runs on a smaller map and a shorter script were calibration and are not in the table. `demo4/video.py` replays the median run of each arm; `demo4/pin.py` keeps a run with its compaction times.
 
 Disclosed about the controlled demo: each native compaction blocked the game for 8 to 11 seconds net (127s over 15 compactions), not 20 or more; precompact started 26 to 28 background compactions because it starts a summary before the limit (about 10k tokens early) and its context after a compaction is a little larger, so it compacts more often than native for the same threshold; the video footer says the environment is controlled so that the only difference between the arms is the compaction freeze. The separate Minecraft finding above stands: with a task that needs memory, precompact's summaries lost map knowledge and the agent re-explored, so the result there was a loss.
+
+## Code migration attempt (history)
+
+`demo5/` is a code migration (rename one function across 121 files, one edit and one check each). Only one pair finished before it was dropped, because the agent has no decisions to make in it: claude code took 741s with 8 compactions, precompact 485s. It is kept as a disclosed result, not shown in a video.
+
+## Signposted maze: decisions at every step, with a controlled environment
+
+`demo6/` is a maze (25 by 17 cells, built from a fixed seed by `demo6/gen_maze.py`, 250 moves from the start to the tower). The agent carries parcel 17, which the briefing tells it once. Every cell has a signpost with a line for each of five parcels (03, 11, 17, 22, 29) naming a direction; only the line for parcel 17 leads to the tower, so every move is a decision (read the sign, find your own parcel's line, go that way) that depends on remembering the parcel number across compactions. `./maze brief` prints the briefing again if the agent forgets.
+
+How determinism is achieved, in plain words: the maze, the signs and the correct answer at every cell are fixed in advance and identical for every run, and the tool never uses chance. Each sign says exactly one thing for parcel 17, so a correct agent has only one possible path. The tool logs every move with the sign it was shown and whether the move was right, so any divergence is measured, not assumed: in all six sessions every run made exactly 250 moves with 0 wrong turns. Both arms compact at the same 67k real tokens.
+
+Seconds from the prompt to step 50, 100, 150, 200 and 250 (the tower), three sessions per arm, interleaved, median:
+
+```
+claude code   123  251  379  510  648    (runs to the tower 620 648 650, 10 compactions each, about 8s of waiting each)
+precompact    115  234  352  472  587    (runs to the tower 601 587 579, 18 to 29 background compactions)
+```
+
+Precompact is ahead at every milestone and finishes 61s (9%) sooner; the spread inside an arm is under 35s. Disclosed: the freeze per native compaction is about 8s net, not 20s or more; precompact compacts about twice as often because it starts summaries early; the proxy adds about 0.3s per step; model latency is not controlled. An earlier precompact session (b1) was thrown away because another session's proxy was already bound to port 8899, so it ran against that one; the demo6 runs use a port of their own. `demo6/video.py` replays the median run of each arm. The earlier Minecraft (`demo3/`), tutorial (`demo4/`) and migration (`demo5/`) results stay as separate findings above.

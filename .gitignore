@@ -7,3 +7,9 @@ __pycache__/
 demo4/runs/
 demo4/state.json
 demo4/mc.base.bak
+demo5/runs/
+demo5/state.json
+demo5/log.jsonl
+demo6/runs/
+demo6/state.json
+demo6/log.jsonl

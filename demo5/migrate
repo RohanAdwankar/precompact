@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Guided code migration: rename get_user_record to load_account_profile, one file at a time. Run ./migrate."""
+import difflib, json, os, subprocess, sys, time
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+WORK = os.path.dirname(os.path.abspath(sys.argv[0]))  # the folder the migrate link sits in
+OLD, NEW = "get_user_record", "load_account_profile"
+FILES = json.load(open(f"{HERE}/files.json")); STATE = f"{HERE}/state.json"; LOG = f"{HERE}/log.jsonl"
+
+def view(i):
+    path = FILES[i]; text = open(f"{WORK}/repo/{path}").read()
+    body = "\n".join(f"{n:3d}  {line}" for n, line in enumerate(text.split("\n"), 1))
+    return f"File {i + 1} of {len(FILES)}: repo/{path}\n{body}\n\nRename {OLD} to {NEW} in this file (the import, calls and the definition), then run: ./migrate check"
+
+def main():
+    i = json.load(open(STATE))["i"] if os.path.exists(STATE) else 0
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "show"
+    if i >= len(FILES): print(f"Migration complete. {len(FILES)} of {len(FILES)} files updated."); return
+    if cmd == "check":
+        time.sleep(1.0)  # running the checks takes a second
+        path = FILES[i]; orig = open(f"{HERE}/repo_src/{path}").read(); now = open(f"{WORK}/repo/{path}").read(); want = orig.replace(OLD, NEW)
+        if now != want:
+            print(f"Not yet: repo/{path} still has {now.count(OLD)} uses of {OLD} and {now.count(NEW)} of {NEW}; expected 0 and {want.count(NEW)}, with nothing else changed.\n"); print(view(i)); return
+        subprocess.run([sys.executable, "-m", "py_compile", f"{WORK}/repo/{path}"], check=True)
+        diff = [l for l in difflib.unified_diff(orig.split("\n"), now.split("\n"), f"a/{path}", f"b/{path}", n=0, lineterm="") if not l.startswith("@@")]
+        i += 1; json.dump({"i": i}, open(STATE, "w"))
+        with open(LOG, "a") as f: f.write(json.dumps({"t": time.time(), "k": i, "total": len(FILES), "file": path, "diff": diff[:14], "changed": want.count(NEW)}) + "\n")
+        print(f"OK repo/{path}: {want.count(NEW)} uses renamed. Migrated {i} of {len(FILES)} files.\n")
+        print(view(i) if i < len(FILES) else f"Migration complete. {len(FILES)} of {len(FILES)} files updated.")
+    else: print(view(i))
+
+main()
