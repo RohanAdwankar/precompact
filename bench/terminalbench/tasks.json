@@ -8,78 +8,89 @@
   },
   "excluded_network": 28,
   "excluded_gpu": 3,
-  "eligible_medium": 105,
-  "eligible_hard": 50,
+  "excluded_vm_or_large_download": 9,
+  "eligible_medium": 100,
+  "eligible_hard": 46,
   "selected": [
     {
       "id": "solve-sudoku",
       "difficulty": "medium",
       "category": "games",
       "network": false,
-      "gpu": false
+      "gpu": false,
+      "heavy": false
     },
     {
       "id": "fibonacci-server",
       "difficulty": "medium",
       "category": "software-engineering",
       "network": false,
-      "gpu": false
+      "gpu": false,
+      "heavy": false
     },
     {
       "id": "tree-directory-parser",
       "difficulty": "medium",
       "category": "file-system",
       "network": false,
-      "gpu": false
+      "gpu": false,
+      "heavy": false
     },
     {
       "id": "train-bpe-tokenizer",
       "difficulty": "medium",
       "category": "model-training",
       "network": false,
-      "gpu": false
+      "gpu": false,
+      "heavy": false
     },
     {
       "id": "deterministic-tarball",
       "difficulty": "medium",
       "category": "reproducible-builds",
       "network": false,
-      "gpu": false
-    },
-    {
-      "id": "install-windows-xp",
-      "difficulty": "hard",
-      "category": "system-administration",
-      "network": false,
-      "gpu": false
-    },
-    {
-      "id": "mcmc-sampling-stan",
-      "difficulty": "hard",
-      "category": "data-science",
-      "network": false,
-      "gpu": false
+      "gpu": false,
+      "heavy": false
     },
     {
       "id": "sparql-university",
       "difficulty": "hard",
       "category": "data-querying",
       "network": false,
-      "gpu": false
+      "gpu": false,
+      "heavy": false
     },
     {
-      "id": "llm-inference-batching-scheduler",
+      "id": "fix-code-vulnerability",
+      "difficulty": "hard",
+      "category": "security",
+      "network": false,
+      "gpu": false,
+      "heavy": false
+    },
+    {
+      "id": "organization-json-generator",
+      "difficulty": "hard",
+      "category": "file-operations",
+      "network": false,
+      "gpu": false,
+      "heavy": false
+    },
+    {
+      "id": "stable-parallel-kmeans",
       "difficulty": "hard",
       "category": "machine-learning",
       "network": false,
-      "gpu": false
+      "gpu": false,
+      "heavy": false
     },
     {
-      "id": "rare-mineral-allocation",
+      "id": "train-fasttext",
       "difficulty": "hard",
-      "category": "mathematics",
+      "category": "model-training",
       "network": false,
-      "gpu": false
+      "gpu": false,
+      "heavy": false
     }
   ]
 }
