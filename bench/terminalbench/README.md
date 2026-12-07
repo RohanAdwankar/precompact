@@ -24,9 +24,9 @@ fix-code-vulnerability        137   (no)        87    (yes)
 organization-json-generator   36    (yes)       42    (yes)
 stable-parallel-kmeans        1108  (yes)       779   (yes)
 train-fasttext                1801  (no)*       1800  (no)*
-total                         6023              3729
+total                         6023              3730
 median                        185               139
 resolved                      5/10              5/10
 ```
 
-`*` hit tb's agent timeout. the native fibonacci-server run timed out but its tests passed. the 38% lower total is dominated by the native fibonacci-server timeout (1800s vs 57s); leaving out the two tasks with timeouts (fibonacci-server, train-fasttext) in both arms, the totals are native 2423 and precompact 1871 (23% lower). the native train-fasttext run was run again alone after the runner died (`train-fasttext-native-rerun`); every other run is from the first pass. no infra failures. n=10, one run each, so this is a pilot: the spread between runs of the same arm is not measured, and whether compaction actually triggered in each run is not recorded.
+`*` hit tb's agent timeout. the native fibonacci-server run timed out but its tests passed. the 38% lower total is dominated by the native fibonacci-server timeout (1800s vs 57s); leaving out the two tasks with timeouts (fibonacci-server, train-fasttext) in both arms, the totals are native 2423 and precompact 1873 (23% lower). the native train-fasttext run was run again alone after the runner died (`train-fasttext-native-rerun`); every other run is from the first pass. no infra failures. n=10, one run each, so this is a pilot: the spread between runs of the same arm is not measured, and whether compaction actually triggered in each run is not recorded.

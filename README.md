@@ -12,6 +12,27 @@ setup: openttd 15.1 headless, town growth very fast, the agent picks which towns
 
 what it shows: removing the compaction freeze lets the same agent get through the same game faster. what it does not show: n=3 per arm, and the video replays the median run of each arm (native 1608s, precompact 713s after the prompt). the agents choose their own strategies, so a gap in people also includes strategy variance, and native ended with more people (82,759 at 2000) because it kept playing longer. in one of the three pairs native finished first (751s vs 810s). people in the towns is not a quality metric of compaction, only a clock to watch.
 
+## terminal-bench pilot
+
+![agent wallclock per terminal-bench task, native against precompact](assets/terminal-bench.png)
+
+ten public terminal-bench tasks (seeded draw, medium and hard), claude code with haiku, native compaction against precompact, one run per arm per task, run back to back with the order alternating. the number is the agent's wallclock in seconds; resolved is in brackets.
+
+- fibonacci-server: native 1800* (yes), precompact 57 (yes)
+- train-fasttext: native 1800* (no), precompact 1800* (no)
+- stable-parallel-kmeans: native 1108 (yes), precompact 779 (yes)
+- solve-sudoku: native 504 (no), precompact 253 (no)
+- deterministic-tarball: native 189 (no), precompact 183 (no)
+- train-bpe-tokenizer: native 181 (yes), precompact 34 (no)
+- tree-directory-parser: native 179 (yes), precompact 399 (yes)
+- fix-code-vulnerability: native 137 (no), precompact 87 (yes)
+- sparql-university: native 89 (no), precompact 96 (no)
+- organization-json-generator: native 36 (yes), precompact 42 (yes)
+
+total 6023s native, 3730s precompact (38% lower), resolved 5 of 10 in both arms. the two timeouts dominate that: fibonacci-server native hit the 1800s agent timeout although its tests passed (precompact took 57s), and train-fasttext timed out in both arms. without those two tasks the totals are 2423s and 1873s (23% lower). precompact was slower on 3 of the 8 remaining tasks (tree-directory-parser, sparql-university, organization-json-generator), and it failed train-bpe-tokenizer where native passed in 181s.
+
+what it shows: on this draw, precompact usually finished sooner. what it does not show: n=1 per arm per task, so the run-to-run spread is unknown; whether compaction fired in each run is not recorded; the native train-fasttext number is a rerun after the runner died (the first native run has no result and is not imputed). details and the task selection are in [bench/terminalbench](bench/terminalbench/README.md).
+
 ## getting started
 
 ```
@@ -20,4 +41,4 @@ target/release/precompact &
 ANTHROPIC_BASE_URL=http://127.0.0.1:8899 claude
 ```
 
-results and settings are in [docs/results.md](docs/results.md). the terminal-bench wallclock pilot is in [bench/terminalbench](bench/terminalbench/README.md).
+results and settings are in [docs/results.md](docs/results.md).
