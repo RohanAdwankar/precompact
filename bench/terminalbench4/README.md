@@ -13,3 +13,7 @@ claude code through harbor 0.28.0, claude-sonnet-5-5, native compaction only, `C
 ## history, kept
 
 an earlier probe chose mvcc-lsm-compaction and session-window-debug because they had the smallest reference solutions, which picks the shortest runs. with haiku 4.5 both made 0 compactions (53k and 61k peak context locally; 42k on mac-box for the first). that was the wrong selection rule and is not evidence about the benchmark.
+
+## harness note
+
+terminal-bench 4.0 is the primary target: the model cards run it with claude code, and harbor's claude-code agent runs `claude -p`, the same harness used here, unmodified. claude code ends the session at the model's first end_turn, so a run can be much shorter than the task's 8 hour limit; no continuation loop or prompt tuning is applied. if the hard set stays under the gate (median of 3 compactions per run), that is the result. a protocol that resumes the session after each end_turn would be a separate, labelled option, not part of these runs.

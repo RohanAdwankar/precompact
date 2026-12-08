@@ -9,3 +9,7 @@ the goal is long runs, so the hardest tasks are used, not the easiest. rule (`se
 ## history, kept
 
 a first draw took 5 easy tasks (seeded, psampaz/go-mod-outdated, cmatsuoka/figlet, sheepla/pingu, anordal/shellharden, rbakbashev/elfcat) with haiku 4.5. that was the wrong rule because easy tasks are short runs. results before it was replaced: go-mod-outdated 0 compactions (55 turns, 47k peak), figlet 1 (105 turns, 66k peak), the rest were not run. not evidence about the benchmark.
+
+## harness note
+
+programbench's own harness is mini-swe-agent, which keeps asking the model for the next command until it submits. claude code in `-p` mode ends the session at the model's first end_turn, so running it here is already a deviation from the card-style harness, and it is left as is (no continuation loop, no prompt tuning). first measured effect: on ariga/atlas, sonnet 5.5 stopped after 12 turns and about a minute with most commands unimplemented (0 compactions, 32k peak context). programbench is the fallback target; terminal-bench 4.0 is primary.
