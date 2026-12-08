@@ -17,7 +17,7 @@ NATIVE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "native_c
 PRICE = {"claude-haiku-4-5": (1.0, 5.0, 0.1, 1.25), "claude-sonnet-5-5": (3.0, 15.0, 0.3, 3.75)}  # $/MTok input, output, cache read, cache write: assumed public list prices, not read from the API
 def api(b, beta=True):
     r = urllib.request.Request("https://api.anthropic.com/v1/messages", json.dumps(b).encode(), {"content-type": "application/json", "anthropic-version": "2023-06-01", "anthropic-beta": "oauth-2025-04-20", "authorization": "Bearer " + os.environ["CLAUDE_CODE_OAUTH_TOKEN"]})
-    for wait in (5, 20, 60, 120, 240, 480, 900):  # 429 from the shared subscription: back off, the other jobs on it must not starve
+    for wait in (20, 60, 120, 240, 480, 900, 1200):  # 429 from the shared subscription: back off, the other jobs on it must not starve
         try: t = time.time(); d = json.load(urllib.request.urlopen(r)); d["_s"] = time.time() - t; return d
         except urllib.error.HTTPError as e:
             if e.code != 429: raise
@@ -52,6 +52,8 @@ def summ(model, prompt, cap, thinking, cache=False):
 # quiz
 q = api({"model": "claude-opus-5-5", "max_tokens": 16000, "messages": [{"role": "user", "content": "Below is a coding agent's real work history (JSON). Write exactly 15 questions that a fresh session must be able to answer to continue this work correctly (specific paths, commands, numbers, findings about how things work, what was tried and failed, current state, the next step). Spread them over the whole history, not only the end. Answer each from the history. Output JSON only: [{\"q\": ..., \"a\": ...}, ...]\n\nHISTORY:\n" + json.dumps(hist)}]})
 quiz = json.loads(text(q)[text(q).index("["):text(q).rindex("]") + 1])
+if os.path.exists(sys.argv[3] + ".quiz"): quiz = json.load(open(sys.argv[3] + ".quiz"))   # the same questions across resumed runs
+else: json.dump(quiz, open(sys.argv[3] + ".quiz", "w"))
 def score(summary):
     qs = "\n".join(f"{i+1}. {x['q']}" for i, x in enumerate(quiz))
     a = text(api({"model": "claude-sonnet-5-5", "max_tokens": 8000, "thinking": {"type": "between_tools"}, "messages": [{"role": "user", "content": f"Handover notes from a previous session:\n\n{summary}\n\nUsing only these notes, answer each question briefly; say 'not in the notes' if it is missing.\n{qs}"}]}))
@@ -59,8 +61,12 @@ def score(summary):
     v = json.loads(g[g.index("["):g.rindex("]") + 1]); return sum(v) / len(quiz)
 VARIANTS = {"haiku short cap4096": ("claude-haiku-4-5", SHORT, 4096), "haiku short cap16000": ("claude-haiku-4-5", SHORT, 16000), "haiku structured cap16000": ("claude-haiku-4-5", STRUCTURED, 16000), "haiku native cap20000": ("claude-haiku-4-5", NATIVE, 20000), "sonnet short cap16000": ("claude-sonnet-5-5", SHORT, 16000), "sonnet native cap20000": ("claude-sonnet-5-5", NATIVE, 20000)}
 n = int(sys.argv[2]); out = {"history_messages": len(hist), "quiz": quiz, "variants": {}}
+CACHE = sys.argv[3] + ".partial"   # finished (variant, index) results, so a rate-limited run resumes instead of starting over
+done = {(d["k"], d["i"]): d["r"] for d in map(json.loads, open(CACHE))} if os.path.exists(CACHE) else {}
 def one(k, i):
-    m, p, c = VARIANTS[k]; r = summ(m, p, c, {"type": "disabled"} if "haiku" in m else {"type": "between_tools"}); r["score"] = score(r["text"]); return k, r
+    if (k, i) in done: return k, done[(k, i)]
+    m, p, c = VARIANTS[k]; time.sleep(15); r = summ(m, p, c, {"type": "disabled"} if "haiku" in m else {"type": "between_tools"}); r["score"] = score(r["text"])
+    open(CACHE, "a").write(json.dumps({"k": k, "i": i, "r": r}) + "\n"); return k, r
 with cf.ThreadPoolExecutor(1) as ex:
     for k, r in ex.map(lambda a: one(*a), [(k, i) for k in VARIANTS for i in range(n)]): out["variants"].setdefault(k, []).append(r)
 # session model with a warm prompt cache: first call writes the cache, the next three read it
