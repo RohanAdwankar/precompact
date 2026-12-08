@@ -15,7 +15,8 @@ def growth(kind, real):
         if tot >= 3 * L or len(out) >= 150: break
     return out
 
-def run(idx, rule, kind, S, rep, real, trace=None, scale=1.0, adapt=False):
+def run(idx, rule, kind, S, rep, real, trace=None, scale=1.0, adapt=None):
+    adapt = os.environ.get("ADAPT") == "1" if adapt is None else adapt   # the proxy default is adaptation on, so every run states it
     if trace:  # a recorded run: its growth per request and the gaps between requests, in time compressed by `scale` together with the summary delay
         gs, gaps, tot = [], [], 0
         for gap, g in trace:
