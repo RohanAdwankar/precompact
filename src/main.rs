@@ -12,6 +12,7 @@ const SUMMARY_PROMPT: &str = "Write the notes you would need to carry on this wo
 struct Session {
     orig_k: usize,
     prefix_hash: u64,
+    sizes: Vec<(u64, usize)>, // per message (hash, serialized length) of the summarized prefix, to say where a mismatch is
     summary: Option<String>,
     pending: bool,
     tokens: f64,
@@ -26,6 +27,7 @@ struct App {
     upstream: String,
     limit: f64,
     keep: f64,
+    metrics: bool,
     sessions: Mutex<HashMap<u64, Session>>,
 }
 
@@ -100,6 +102,13 @@ fn forward_headers(h: &HeaderMap) -> reqwest::header::HeaderMap {
     out
 }
 
+fn metric(app: &App, v: Value) {
+    if app.metrics {
+        let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis();
+        eprintln!("precompact-metric {}", json!({"t_ms": ms as u64, "m": v}));
+    }
+}
+
 async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header::HeaderMap, body: Value, orig: Vec<Value>) {
     let started = Instant::now();
     let msgs = body["messages"].as_array().unwrap().clone();
@@ -127,6 +136,7 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
             let new_k = s.orig_k + cut - usize::from(had_summary);
             s.orig_k = new_k;
             s.prefix_hash = hash_json(&orig[..new_k]);
+            s.sizes = orig[..new_k].iter().map(|m| (hash_json(std::slice::from_ref(m)), m.to_string().len())).collect();
             s.summary = Some(text);
             s.summary_secs = 0.5 * s.summary_secs + 0.5 * started.elapsed().as_secs_f64();
             eprintln!("precompact: compacted conversation in {:.1}s, replaces first {new_k} messages", started.elapsed().as_secs_f64());
@@ -136,8 +146,10 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
 }
 
 async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: HeaderMap, body: Bytes) -> Response {
+    let arrived = Instant::now();
     let mut out = body.clone();
     let (mut key, mut raw) = (None, 1.0);
+    let mut applied = false;
     if uri.path() == "/v1/messages" {
         if let Ok(mut v) = serde_json::from_slice::<Value>(&body) {
             if let Some(orig) = v["messages"].as_array().cloned().filter(|m| !m.is_empty()) {
@@ -145,14 +157,18 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 key = Some(k);
                 let key = k;
                 let mut sessions = app.sessions.lock().unwrap();
-                let s = sessions.entry(key).or_insert(Session { orig_k: 0, prefix_hash: 0, summary: None, pending: false,
+                let s = sessions.entry(key).or_insert(Session { orig_k: 0, prefix_hash: 0, sizes: vec![], summary: None, pending: false,
                     tokens: 0.0, at: Instant::now(), rate: 0.0, ratio: 1.0, summary_secs: 60.0 });
                 if s.summary.is_some() && (orig.len() < s.orig_k || hash_json(&orig[..s.orig_k]) != s.prefix_hash) {
+                    let at = (0..s.orig_k.min(orig.len())).find(|&i| hash_json(std::slice::from_ref(&orig[i])) != s.sizes[i].0);
+                    metric(&app, json!({"event": "summary_dropped", "orig_len": orig.len(), "orig_k": s.orig_k, "first_mismatch": at, "role": at.map(|i| orig[i]["role"].clone()), "old_len": at.map(|i| s.sizes[i].1), "new_len": at.map(|i| orig[i].to_string().len())}));
                     s.summary = None;
                     s.orig_k = 0;
                 }
+                let orig_len = orig.len();
                 let mut eff = orig.clone();
                 if let Some(sum) = &s.summary {
+                    applied = true;
                     eff.splice(..s.orig_k, [summary_message(sum)]);
                 }
                 v["messages"] = Value::Array(eff);
@@ -170,14 +186,17 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                     tokio::spawn(summarize(app.clone(), key, s.ratio, forward_headers(&headers), v.clone(), orig));
                 }
                 out = serde_json::to_vec(&v).unwrap().into();
+                metric(&app, json!({"event": "request", "msgs_in": orig_len, "msgs_sent": v["messages"].as_array().unwrap().len(), "tokens": t, "summary_applied": applied, "held_ms": arrived.elapsed().as_secs_f64() * 1000.0}));
             }
         }
     }
+    let sent_at = Instant::now();
     let resp = app.http.request(method, format!("{}{}", app.upstream, uri.path_and_query().map_or("", |p| p.as_str())))
         .headers(forward_headers(&headers)).body(out).send().await;
     match resp {
         Ok(r) => {
-            let (app, mut buf, mut done) = (app.clone(), Vec::new(), false);
+            metric(&app, json!({"event": "headers", "ttfb_ms": sent_at.elapsed().as_secs_f64() * 1000.0}));
+            let (app, mut buf, mut done, mut first) = (app.clone(), Vec::new(), false, true);
             let mut b = Response::builder().status(r.status());
             for (k, v) in r.headers() {
                 if k != "transfer-encoding" && k != "connection" {
@@ -185,6 +204,7 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 }
             }
             b.body(Body::from_stream(r.bytes_stream().map(move |c| {
+                if first { first = false; metric(&app, json!({"event": "first_chunk", "ms": sent_at.elapsed().as_secs_f64() * 1000.0})); }
                 if let (false, Some(key), Ok(c)) = (done, key, &c) {
                     buf.extend_from_slice(c);
                     if let Some(real) = input_tokens(&buf) {
@@ -208,6 +228,7 @@ async fn main() {
         upstream: std::env::var("PRECOMPACT_UPSTREAM").unwrap_or("https://api.anthropic.com".into()),
         limit: env_f64("PRECOMPACT_WINDOW", 200_000.0) * env_f64("PRECOMPACT_FRACTION", 0.8),
         keep: env_f64("PRECOMPACT_KEEP", 0.15),
+        metrics: std::env::var("PRECOMPACT_METRICS").is_ok(),
         sessions: Mutex::new(HashMap::new()),
     });
     let addr = std::env::var("PRECOMPACT_LISTEN").unwrap_or("127.0.0.1:8899".into());
