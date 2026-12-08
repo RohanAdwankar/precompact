@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 
 runs = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
 ORDER = ["batched-eval-parity", "data-anonymization", "ontology-kg-querying", "rs-archive-clone", "coq-block-bound", "telecom-entity-resolution"]
-BUILD = {1: "original proxy (sha256 5301a78f2fe5, no thinking field)", 2: "v1 (sha256 00910f5cf75f, thinking disabled)", 3: "v4 (sha256 f729f798b992)"}
+BUILD = {1: "original proxy (sha256 5301a78f2fe5, no thinking field)", 2: "v1 (sha256 00910f5cf75f, thinking disabled)", 3: "v4 (sha256 f729f798b992)", 4: "see README pass 4"}
 def build(r): return "" if r["arm"] == "native" else BUILD[r["pass"]]
 def noproxy(r): return r["arm"] == "pc" and r["counted"] and not (r.get("summaries_applied") or 0)   # the proxy never applied a summary: not a compaction run
 def failed(r): return r["state"] == "finished" and (r.get("messages") or 0) == 0   # died before the agent made a call (setup error): infrastructure, not counted
