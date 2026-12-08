@@ -25,8 +25,10 @@ for t in tasks:
                     n += 1; peak = max(peak, (x.get("compactMetadata") or {}).get("preTokens", 0))
                 u = (x.get("message") or {}).get("usage") if x.get("type") == "assistant" else None
                 if u: msgs += 1; peak = max(peak, sum(u.get(k, 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")))
+        pl = f"{d}/agent/proxy.log"
+        pc = open(pl, errors="ignore").read().count("compacted conversation in") if os.path.exists(pl) else None  # precompact arm only
         if agent.get("finished_at"):
-            row = {"task": t, "state": "finished", "compactions": n, "messages": msgs, "peak": peak, "agent_seconds": (ts(agent["finished_at"]) - ts(agent["started_at"])).total_seconds(), "cost_usd": (r.get("agent_result") or {}).get("cost_usd"), "reward": ((r.get("verifier_result") or {}).get("rewards") or {}).get("reward")}
+            row = {"task": t, "state": "finished", "compactions": n, "messages": msgs, "peak": peak, "agent_seconds": (ts(agent["finished_at"]) - ts(agent["started_at"])).total_seconds(), "proxy_compactions": pc, "cost_usd": (r.get("agent_result") or {}).get("cost_usd"), "reward": ((r.get("verifier_result") or {}).get("rewards") or {}).get("reward")}
         else:  # trial dir exists but has no finished agent phase: still running, timed from the job start
             try: start = json.load(open(f"{job}/result.json"))["started_at"]
             except Exception: continue
