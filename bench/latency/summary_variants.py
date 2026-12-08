@@ -13,6 +13,7 @@ STRUCTURED = """Your task is to create a detailed summary of the conversation so
 8. Current work: precisely what was being worked on immediately before this summary, with file names and code.
 9. Next step: the single next step that follows directly from the current work, quoting the user's latest request.
 Keep exact numbers, paths and commands. Reply with the summary only."""
+NATIVE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "native_compact_prompt.txt")).read()  # claude code 2.1.284's compaction prompt, verbatim; asks for an <analysis> scratchpad and then a <summary>
 PRICE = {"claude-haiku-4-5": (1.0, 5.0, 0.1, 1.25), "claude-sonnet-5-5": (3.0, 15.0, 0.3, 3.75)}  # $/MTok input, output, cache read, cache write: assumed public list prices, not read from the API
 def api(b, beta=True):
     r = urllib.request.Request("https://api.anthropic.com/v1/messages", json.dumps(b).encode(), {"content-type": "application/json", "anthropic-version": "2023-06-01", "anthropic-beta": "oauth-2025-04-20", "authorization": "Bearer " + os.environ["CLAUDE_CODE_OAUTH_TOKEN"]})
@@ -23,6 +24,8 @@ def api(b, beta=True):
             time.sleep(wait)
     raise RuntimeError("rate limited")
 text = lambda d: "".join(x.get("text", "") for x in d["content"] if x["type"] == "text")
+def body(t):  # the <summary> block when the prompt asked for one, the scratchpad stripped
+    return t[t.index("<summary>") + 9:t.rindex("</summary>")].strip() if "<summary>" in t and "</summary>" in t else t.strip()
 msgs = []; names = set()
 for l in open(sys.argv[1]):
     e = json.loads(l)
@@ -45,7 +48,7 @@ def summ(model, prompt, cap, thinking, cache=False):
     d = api({"model": model, "max_tokens": cap, "system": SYS, "tools": tools, "tool_choice": {"type": "none"}, "thinking": thinking, "messages": ms})
     u = d["usage"]; p = PRICE[model]
     cost = (u["input_tokens"] * p[0] + u.get("cache_read_input_tokens", 0) * p[2] + u.get("cache_creation_input_tokens", 0) * p[3] + u["output_tokens"] * p[1]) / 1e6
-    return {"text": text(d), "s": d["_s"], "stop": d["stop_reason"], "out": u["output_tokens"], "in": u["input_tokens"], "cache_read": u.get("cache_read_input_tokens", 0), "cost": cost}
+    return {"text": body(text(d)), "s": d["_s"], "stop": d["stop_reason"], "out": u["output_tokens"], "in": u["input_tokens"], "cache_read": u.get("cache_read_input_tokens", 0), "cost": cost}
 # quiz
 q = api({"model": "claude-opus-5-5", "max_tokens": 16000, "messages": [{"role": "user", "content": "Below is a coding agent's real work history (JSON). Write exactly 15 questions that a fresh session must be able to answer to continue this work correctly (specific paths, commands, numbers, findings about how things work, what was tried and failed, current state, the next step). Spread them over the whole history, not only the end. Answer each from the history. Output JSON only: [{\"q\": ..., \"a\": ...}, ...]\n\nHISTORY:\n" + json.dumps(hist)}]})
 quiz = json.loads(text(q)[text(q).index("["):text(q).rindex("]") + 1])
@@ -54,7 +57,7 @@ def score(summary):
     a = text(api({"model": "claude-sonnet-5-5", "max_tokens": 8000, "thinking": {"type": "between_tools"}, "messages": [{"role": "user", "content": f"Handover notes from a previous session:\n\n{summary}\n\nUsing only these notes, answer each question briefly; say 'not in the notes' if it is missing.\n{qs}"}]}))
     g = text(api({"model": "claude-opus-5-5", "max_tokens": 8000, "messages": [{"role": "user", "content": "Grade each answer against the truth: 1 if it states the same fact, else 0. Output JSON only: a list of 15 integers.\n\nQUESTIONS, TRUTH:\n" + "\n".join(f"{i+1}. {x['q']} TRUTH: {x['a']}" for i, x in enumerate(quiz)) + "\n\nANSWERS:\n" + a}]}))
     v = json.loads(g[g.index("["):g.rindex("]") + 1]); return sum(v) / len(quiz)
-VARIANTS = {"haiku short cap4096": ("claude-haiku-4-5", SHORT, 4096), "haiku short cap16000": ("claude-haiku-4-5", SHORT, 16000), "haiku structured cap4096": ("claude-haiku-4-5", STRUCTURED, 4096), "haiku structured cap16000": ("claude-haiku-4-5", STRUCTURED, 16000), "sonnet short cap16000": ("claude-sonnet-5-5", SHORT, 16000), "sonnet structured cap16000": ("claude-sonnet-5-5", STRUCTURED, 16000)}
+VARIANTS = {"haiku short cap4096": ("claude-haiku-4-5", SHORT, 4096), "haiku short cap16000": ("claude-haiku-4-5", SHORT, 16000), "haiku structured cap16000": ("claude-haiku-4-5", STRUCTURED, 16000), "haiku native cap20000": ("claude-haiku-4-5", NATIVE, 20000), "sonnet short cap16000": ("claude-sonnet-5-5", SHORT, 16000), "sonnet native cap20000": ("claude-sonnet-5-5", NATIVE, 20000)}
 n = int(sys.argv[2]); out = {"history_messages": len(hist), "quiz": quiz, "variants": {}}
 def one(k, i):
     m, p, c = VARIANTS[k]; r = summ(m, p, c, {"type": "disabled"} if "haiku" in m else {"type": "between_tools"}); r["score"] = score(r["text"]); return k, r
