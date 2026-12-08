@@ -52,6 +52,7 @@ struct App {
     margin: f64,      // starting value of every session's margin
     adapt: bool,      // widen the margin after a late or failed summary, narrow it after one that landed with large slack
     summary_guess: f64, // seconds a first summary is assumed to take
+    min_gap: f64,     // smallest request interval used for the growth rate
     sessions: Mutex<HashMap<u64, Session>>,
 }
 
@@ -307,7 +308,7 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 let t = raw * s.ratio;
                 if t > app.limit && !s.over { adapt(&app, s, true, "late"); }
                 s.over = t > app.limit;
-                let dt = s.at.elapsed().as_secs_f64().max(1.0);
+                let dt = s.at.elapsed().as_secs_f64().max(app.min_gap);
                 s.gap = 0.5 * s.gap + 0.5 * dt;
                 if s.tokens > 0.0 && t > s.tokens {
                     s.rate_now = (t - s.tokens) / dt;
@@ -374,6 +375,7 @@ async fn main() {
         margin: env_f64("PRECOMPACT_MARGIN", 0.0),
         adapt: env_f64("PRECOMPACT_ADAPT", 1.0) != 0.0,
         summary_guess: env_f64("PRECOMPACT_SUMMARY_GUESS", 60.0),
+        min_gap: env_f64("PRECOMPACT_MIN_GAP", 1.0),
         sessions: Mutex::new(HashMap::new()),
     });
     let addr = std::env::var("PRECOMPACT_LISTEN").unwrap_or("127.0.0.1:8899".into());
