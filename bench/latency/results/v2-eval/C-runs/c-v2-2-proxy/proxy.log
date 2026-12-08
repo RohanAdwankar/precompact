@@ -1,0 +1,353 @@
+precompact: listening on 127.0.0.1:9852, run claude with ANTHROPIC_BASE_URL=http://127.0.0.1:9852
+precompact: 1 messages in, 1 sent, ~25533 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.49460699999999996,"msgs_in":1,"msgs_sent":1,"summary_applied":false,"tokens":25532.75},"t_ms":1796723956544}
+precompact-metric {"m":{"event":"headers","ttfb_ms":192.91836600000002},"t_ms":1796723956600}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1434.268622},"t_ms":1796723957978}
+precompact-metric {"m":{"event":"first_chunk","ms":1434.394131},"t_ms":1796723957978}
+precompact: 3 messages in, 3 sent, ~30424 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.564546,"msgs_in":3,"msgs_sent":3,"summary_applied":false,"tokens":30424.470767935298},"t_ms":1796723958727}
+precompact: summary failed: nothing to compact
+precompact-metric {"m":{"event":"headers","ttfb_ms":2025.764194},"t_ms":1796723960753}
+precompact-metric {"m":{"event":"first_chunk","ms":2025.9126479999998},"t_ms":1796723960753}
+precompact: 5 messages in, 5 sent, ~37791 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.558563,"msgs_in":5,"msgs_sent":5,"summary_applied":false,"tokens":37791.4863831435},"t_ms":1796723961757}
+precompact: compacting conversation in the background
+precompact-metric {"m":{"event":"headers","ttfb_ms":878.814633},"t_ms":1796723962636}
+precompact-metric {"m":{"event":"first_chunk","ms":878.916924},"t_ms":1796723962636}
+precompact: 7 messages in, 7 sent, ~44046 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.559598,"msgs_in":7,"msgs_sent":7,"summary_applied":false,"tokens":44046.33939978786},"t_ms":1796723963264}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1060.6016},"t_ms":1796723964324}
+precompact-metric {"m":{"event":"first_chunk","ms":1060.79871},"t_ms":1796723964325}
+precompact: 9 messages in, 9 sent, ~50054 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.498443,"msgs_in":9,"msgs_sent":9,"summary_applied":false,"tokens":50054.41837434709},"t_ms":1796723964814}
+precompact: compacted conversation in 3.6s, replaces first 3 messages
+precompact-metric {"m":{"event":"headers","ttfb_ms":1208.796446},"t_ms":1796723966023}
+precompact-metric {"m":{"event":"first_chunk","ms":1208.9299279999998},"t_ms":1796723966023}
+precompact: 11 messages in, 9 sent, ~39609 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.5315479999999999,"msgs_in":11,"msgs_sent":9,"summary_applied":true,"tokens":39608.75861836381},"t_ms":1796723966650}
+precompact: compacting conversation in the background
+precompact-metric {"m":{"event":"headers","ttfb_ms":1142.319751},"t_ms":1796723967793}
+precompact-metric {"m":{"event":"first_chunk","ms":1142.4420479999999},"t_ms":1796723967793}
+precompact: summary call returned no text: {"container":null,"content":[],"context_management":{"applied_edits":[{"cleared_input_tokens":125,"cleared_thinking_turns":3,"type":"clear_thinking_20251015"}]},"diagnostics":null,"id":"msg_011Chp4bf12tUBLm2F1S7oH8","model":"claude-haiku-4-5-20251001","role":"assistant","stop_details":null,"stop_reason":"end_turn","stop_sequence":null,"type":"message","usage":{"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":0},"cache_creation_input_tokens":0,"cache_read_input_tokens":17424,"inference_geo":"not_available","input_tokens":12939,"output_tokens":9,"service_tier":"standard","speed":"standard"}}
+precompact: 13 messages in, 11 sent, ~43124 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.528371,"msgs_in":13,"msgs_sent":11,"summary_applied":true,"tokens":43124.13752035831},"t_ms":1796723968186}
+precompact: summary call returned no text: {"container":null,"content":[],"context_management":{"applied_edits":[{"cleared_input_tokens":125,"cleared_thinking_turns":3,"type":"clear_thinking_20251015"}]},"diagnostics":null,"id":"msg_011Chp4bkVgTn6Gr7rp11C9d","model":"claude-haiku-4-5-20251001","role":"assistant","stop_details":null,"stop_reason":"end_turn","stop_sequence":null,"type":"message","usage":{"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":0},"cache_creation_input_tokens":0,"cache_read_input_tokens":17424,"inference_geo":"not_available","input_tokens":12939,"output_tokens":9,"service_tier":"standard","speed":"standard"}}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":941.073434},"t_ms":1796723969127}
+precompact-metric {"m":{"event":"first_chunk","ms":941.20794},"t_ms":1796723969127}
+precompact: 15 messages in, 13 sent, ~50745 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.671674,"msgs_in":15,"msgs_sent":13,"summary_applied":true,"tokens":50745.45625610125},"t_ms":1796723969680}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"container":null,"content":[],"context_management":{"applied_edits":[{"cleared_input_tokens":169,"cleared_thinking_turns":5,"type":"clear_thinking_20251015"}]},"diagnostics":null,"id":"msg_011Chp4bsxu9HN4cucCNroAM","model":"claude-haiku-4-5-20251001","role":"assistant","stop_details":null,"stop_reason":"end_turn","stop_sequence":null,"type":"message","usage":{"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":0},"cache_creation_input_tokens":0,"cache_read_input_tokens":17424,"inference_geo":"not_available","input_tokens":25117,"output_tokens":9,"service_tier":"standard","speed":"standard"}}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1184.222642},"t_ms":1796723970865}
+precompact-metric {"m":{"event":"first_chunk","ms":1184.349835},"t_ms":1796723970865}
+precompact: 17 messages in, 15 sent, ~55511 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.699341,"msgs_in":17,"msgs_sent":15,"summary_applied":true,"tokens":55510.61198424099},"t_ms":1796723971200}
+precompact: summary call returned no text: {"container":null,"content":[],"context_management":{"applied_edits":[{"cleared_input_tokens":169,"cleared_thinking_turns":5,"type":"clear_thinking_20251015"}]},"diagnostics":null,"id":"msg_011Chp4bxbCtrpGEpdqhD4HR","model":"claude-haiku-4-5-20251001","role":"assistant","stop_details":null,"stop_reason":"end_turn","stop_sequence":null,"type":"message","usage":{"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":0},"cache_creation_input_tokens":0,"cache_read_input_tokens":17424,"inference_geo":"not_available","input_tokens":25117,"output_tokens":9,"service_tier":"standard","speed":"standard"}}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":979.777332},"t_ms":1796723972179}
+precompact-metric {"m":{"event":"first_chunk","ms":979.914226},"t_ms":1796723972180}
+precompact: 19 messages in, 17 sent, ~63744 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.719041,"msgs_in":19,"msgs_sent":17,"summary_applied":true,"tokens":63744.23817799065},"t_ms":1796723972696}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"container":null,"content":[],"context_management":{"applied_edits":[{"cleared_input_tokens":212,"cleared_thinking_turns":7,"type":"clear_thinking_20251015"}]},"diagnostics":null,"id":"msg_011Chp4c6tmZY6y5tqZxxyT8","model":"claude-haiku-4-5-20251001","role":"assistant","stop_details":null,"stop_reason":"end_turn","stop_sequence":null,"type":"message","usage":{"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":0},"cache_creation_input_tokens":0,"cache_read_input_tokens":17424,"inference_geo":"not_available","input_tokens":37394,"output_tokens":9,"service_tier":"standard","speed":"standard"}}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1275.9226919999999},"t_ms":1796723973972}
+precompact-metric {"m":{"event":"first_chunk","ms":1276.0488480000001},"t_ms":1796723973972}
+precompact: 19 messages in, 17 sent, ~70034 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.663629,"msgs_in":19,"msgs_sent":17,"summary_applied":true,"tokens":70033.65168229792},"t_ms":1796723974317}
+precompact: summary call returned no text: {"container":null,"content":[],"context_management":{"applied_edits":[{"cleared_input_tokens":212,"cleared_thinking_turns":7,"type":"clear_thinking_20251015"}]},"diagnostics":null,"id":"msg_011Chp4cBzcJVs79AnaR8jSY","model":"claude-haiku-4-5-20251001","role":"assistant","stop_details":null,"stop_reason":"end_turn","stop_sequence":null,"type":"message","usage":{"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":0},"cache_creation_input_tokens":0,"cache_read_input_tokens":17424,"inference_geo":"not_available","input_tokens":37394,"output_tokens":9,"service_tier":"standard","speed":"standard"}}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":968.925586},"t_ms":1796723975286}
+precompact-metric {"m":{"event":"first_chunk","ms":969.056559},"t_ms":1796723975286}
+precompact-metric {"m":{"event":"headers","ttfb_ms":166.294453},"t_ms":1796723989111}
+precompact-metric {"m":{"event":"first_chunk","ms":166.422223},"t_ms":1796723989111}
+precompact-metric {"m":{"event":"headers","ttfb_ms":172.373104},"t_ms":1796723989117}
+precompact-metric {"m":{"event":"first_chunk","ms":172.51740099999998},"t_ms":1796723989117}
+precompact-metric {"m":{"event":"headers","ttfb_ms":198.070122},"t_ms":1796723989143}
+precompact-metric {"m":{"event":"first_chunk","ms":198.218279},"t_ms":1796723989144}
+precompact-metric {"m":{"event":"headers","ttfb_ms":225.93733999999998},"t_ms":1796723989172}
+precompact-metric {"m":{"event":"first_chunk","ms":226.084398},"t_ms":1796723989172}
+precompact-metric {"m":{"event":"headers","ttfb_ms":231.709373},"t_ms":1796723989177}
+precompact-metric {"m":{"event":"first_chunk","ms":231.871748},"t_ms":1796723989177}
+precompact: 3 messages in, 3 sent, ~25852 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.40469,"msgs_in":3,"msgs_sent":3,"summary_applied":false,"tokens":25852.5},"t_ms":1796723989207}
+precompact-metric {"m":{"event":"headers","ttfb_ms":820.533329},"t_ms":1796723990028}
+precompact-metric {"m":{"event":"first_chunk","ms":820.692063},"t_ms":1796723990028}
+precompact: 5 messages in, 5 sent, ~25791 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.37730800000000003,"msgs_in":5,"msgs_sent":5,"summary_applied":false,"tokens":25790.790542500727},"t_ms":1796723991844}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1079.785092},"t_ms":1796723992924}
+precompact-metric {"m":{"event":"first_chunk","ms":1079.948222},"t_ms":1796723992924}
+precompact: 7 messages in, 7 sent, ~25748 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.373995,"msgs_in":7,"msgs_sent":7,"summary_applied":false,"tokens":25748.0143364088},"t_ms":1796723993189}
+precompact-metric {"m":{"event":"headers","ttfb_ms":733.790802},"t_ms":1796723993923}
+precompact-metric {"m":{"event":"first_chunk","ms":733.9574700000001},"t_ms":1796723993923}
+precompact: 9 messages in, 9 sent, ~25911 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.426898,"msgs_in":9,"msgs_sent":9,"summary_applied":false,"tokens":25911.00801950945},"t_ms":1796723994487}
+precompact-metric {"m":{"event":"headers","ttfb_ms":989.812711},"t_ms":1796723995477}
+precompact-metric {"m":{"event":"first_chunk","ms":989.9974550000001},"t_ms":1796723995477}
+precompact: 11 messages in, 11 sent, ~26023 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.51994,"msgs_in":11,"msgs_sent":11,"summary_applied":false,"tokens":26022.900487822975},"t_ms":1796723995648}
+precompact-metric {"m":{"event":"headers","ttfb_ms":746.0474360000001},"t_ms":1796723996394}
+precompact-metric {"m":{"event":"first_chunk","ms":746.224622},"t_ms":1796723996395}
+precompact: 13 messages in, 13 sent, ~26190 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.40734400000000004,"msgs_in":13,"msgs_sent":13,"summary_applied":false,"tokens":26189.860912417484},"t_ms":1796723996851}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1035.103672},"t_ms":1796723997886}
+precompact-metric {"m":{"event":"first_chunk","ms":1035.279608},"t_ms":1796723997886}
+precompact: 15 messages in, 15 sent, ~26298 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.529725,"msgs_in":15,"msgs_sent":15,"summary_applied":false,"tokens":26297.830830212006},"t_ms":1796723998058}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1038.630302},"t_ms":1796723999097}
+precompact-metric {"m":{"event":"first_chunk","ms":1038.763654},"t_ms":1796723999097}
+precompact: 17 messages in, 17 sent, ~26464 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.432611,"msgs_in":17,"msgs_sent":17,"summary_applied":false,"tokens":26464.20354078027},"t_ms":1796723999567}
+precompact-metric {"m":{"event":"headers","ttfb_ms":946.4107899999999},"t_ms":1796724000514}
+precompact-metric {"m":{"event":"first_chunk","ms":946.463713},"t_ms":1796724000514}
+precompact: 19 messages in, 19 sent, ~26573 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.469038,"msgs_in":19,"msgs_sent":19,"summary_applied":false,"tokens":26572.841253142666},"t_ms":1796724000671}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1202.8261200000002},"t_ms":1796724001874}
+precompact-metric {"m":{"event":"first_chunk","ms":1202.97284},"t_ms":1796724001874}
+precompact: 21 messages in, 21 sent, ~26739 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.578461,"msgs_in":21,"msgs_sent":21,"summary_applied":false,"tokens":26738.648135377432},"t_ms":1796724002287}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1065.682637},"t_ms":1796724003352}
+precompact-metric {"m":{"event":"first_chunk","ms":1065.832079},"t_ms":1796724003353}
+precompact: 23 messages in, 23 sent, ~26961 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.42831800000000003,"msgs_in":23,"msgs_sent":23,"summary_applied":false,"tokens":26961.35011719843},"t_ms":1796724003525}
+precompact-metric {"m":{"event":"headers","ttfb_ms":809.286237},"t_ms":1796724004334}
+precompact-metric {"m":{"event":"first_chunk","ms":809.426328},"t_ms":1796724004335}
+precompact: 25 messages in, 25 sent, ~27110 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.443926,"msgs_in":25,"msgs_sent":25,"summary_applied":false,"tokens":27110.01982498726},"t_ms":1796724004828}
+precompact-metric {"m":{"event":"headers","ttfb_ms":922.4971939999999},"t_ms":1796724005750}
+precompact-metric {"m":{"event":"first_chunk","ms":922.6370149999999},"t_ms":1796724005751}
+precompact: 27 messages in, 27 sent, ~27220 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.5865589999999999,"msgs_in":27,"msgs_sent":27,"summary_applied":false,"tokens":27219.960160009574},"t_ms":1796724005892}
+precompact-metric {"m":{"event":"headers","ttfb_ms":695.489686},"t_ms":1796724006588}
+precompact-metric {"m":{"event":"first_chunk","ms":695.624092},"t_ms":1796724006588}
+precompact: 29 messages in, 29 sent, ~27385 tokens
+precompact-metric {"m":{"event":"request","held_ms":26.187039,"msgs_in":29,"msgs_sent":29,"summary_applied":false,"tokens":27384.66439418992},"t_ms":1796724007054}
+precompact-metric {"m":{"event":"headers","ttfb_ms":775.782873},"t_ms":1796724007830}
+precompact-metric {"m":{"event":"first_chunk","ms":775.953027},"t_ms":1796724007830}
+precompact: 31 messages in, 31 sent, ~27495 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.697723,"msgs_in":31,"msgs_sent":31,"summary_applied":false,"tokens":27495.19431367119},"t_ms":1796724008003}
+precompact-metric {"m":{"event":"headers","ttfb_ms":885.673257},"t_ms":1796724008889}
+precompact-metric {"m":{"event":"first_chunk","ms":885.803662},"t_ms":1796724008889}
+precompact: 33 messages in, 33 sent, ~27659 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.691391,"msgs_in":33,"msgs_sent":33,"summary_applied":false,"tokens":27659.394078416026},"t_ms":1796724009281}
+precompact-metric {"m":{"event":"headers","ttfb_ms":904.777598},"t_ms":1796724010186}
+precompact-metric {"m":{"event":"first_chunk","ms":904.9064989999999},"t_ms":1796724010186}
+precompact: 35 messages in, 35 sent, ~27770 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.482064,"msgs_in":35,"msgs_sent":35,"summary_applied":false,"tokens":27770.49163047151},"t_ms":1796724010308}
+precompact-metric {"m":{"event":"headers","ttfb_ms":712.824245},"t_ms":1796724011021}
+precompact-metric {"m":{"event":"first_chunk","ms":712.9757},"t_ms":1796724011021}
+precompact: 37 messages in, 37 sent, ~27934 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.49582800000000005,"msgs_in":37,"msgs_sent":37,"summary_applied":false,"tokens":27934.20434601261},"t_ms":1796724011433}
+precompact-metric {"m":{"event":"headers","ttfb_ms":748.549551},"t_ms":1796724012181}
+precompact-metric {"m":{"event":"first_chunk","ms":748.676784},"t_ms":1796724012181}
+precompact: 39 messages in, 39 sent, ~28046 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.491226,"msgs_in":39,"msgs_sent":39,"summary_applied":false,"tokens":28045.848781001274},"t_ms":1796724012318}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1002.2799419999999},"t_ms":1796724013320}
+precompact-metric {"m":{"event":"first_chunk","ms":1002.428457},"t_ms":1796724013321}
+precompact: 41 messages in, 41 sent, ~28209 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.5107999999999999,"msgs_in":41,"msgs_sent":41,"summary_applied":false,"tokens":28209.090981413174},"t_ms":1796724013738}
+precompact-metric {"m":{"event":"headers","ttfb_ms":696.5925870000001},"t_ms":1796724014434}
+precompact-metric {"m":{"event":"first_chunk","ms":696.713583},"t_ms":1796724014435}
+precompact: 43 messages in, 43 sent, ~28430 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.525161,"msgs_in":43,"msgs_sent":43,"summary_applied":false,"tokens":28430.196621390434},"t_ms":1796724014576}
+precompact-metric {"m":{"event":"headers","ttfb_ms":688.775388},"t_ms":1796724015265}
+precompact-metric {"m":{"event":"first_chunk","ms":688.875428},"t_ms":1796724015265}
+precompact: 45 messages in, 45 sent, ~28581 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.561173,"msgs_in":45,"msgs_sent":45,"summary_applied":false,"tokens":28580.93870967742},"t_ms":1796724015740}
+precompact-metric {"m":{"event":"headers","ttfb_ms":775.317846},"t_ms":1796724016516}
+precompact-metric {"m":{"event":"first_chunk","ms":775.454023},"t_ms":1796724016516}
+precompact: 47 messages in, 47 sent, ~28694 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.5522119999999999,"msgs_in":47,"msgs_sent":47,"summary_applied":false,"tokens":28693.648796072626},"t_ms":1796724016635}
+precompact-metric {"m":{"event":"headers","ttfb_ms":780.162637},"t_ms":1796724017416}
+precompact-metric {"m":{"event":"first_chunk","ms":780.2174},"t_ms":1796724017416}
+precompact: 49 messages in, 49 sent, ~28856 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.550921,"msgs_in":49,"msgs_sent":49,"summary_applied":false,"tokens":28855.975864469718},"t_ms":1796724017865}
+precompact-metric {"m":{"event":"headers","ttfb_ms":705.399354},"t_ms":1796724018570}
+precompact-metric {"m":{"event":"first_chunk","ms":705.534687},"t_ms":1796724018570}
+precompact: 51 messages in, 51 sent, ~28969 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.5906210000000001,"msgs_in":51,"msgs_sent":51,"summary_applied":false,"tokens":28969.174559386975},"t_ms":1796724018701}
+precompact-metric {"m":{"event":"headers","ttfb_ms":696.020133},"t_ms":1796724019397}
+precompact-metric {"m":{"event":"first_chunk","ms":696.148016},"t_ms":1796724019398}
+precompact: 53 messages in, 53 sent, ~29131 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.5561309999999999,"msgs_in":53,"msgs_sent":53,"summary_applied":false,"tokens":29131.07783018868},"t_ms":1796724019796}
+precompact-metric {"m":{"event":"headers","ttfb_ms":824.942584},"t_ms":1796724020621}
+precompact-metric {"m":{"event":"first_chunk","ms":825.233369},"t_ms":1796724020621}
+precompact: 55 messages in, 55 sent, ~29245 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.5746370000000001,"msgs_in":55,"msgs_sent":55,"summary_applied":false,"tokens":29244.748549031432},"t_ms":1796724020754}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1122.322201},"t_ms":1796724021877}
+precompact-metric {"m":{"event":"first_chunk","ms":1122.484268},"t_ms":1796724021877}
+precompact: 57 messages in, 57 sent, ~29406 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.609237,"msgs_in":57,"msgs_sent":57,"summary_applied":false,"tokens":29406.24144899334},"t_ms":1796724022306}
+precompact-metric {"m":{"event":"headers","ttfb_ms":755.3614},"t_ms":1796724023062}
+precompact-metric {"m":{"event":"first_chunk","ms":755.494817},"t_ms":1796724023062}
+precompact: 59 messages in, 59 sent, ~29520 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.690191,"msgs_in":59,"msgs_sent":59,"summary_applied":false,"tokens":29520.368436665678},"t_ms":1796724023216}
+precompact-metric {"m":{"event":"headers","ttfb_ms":816.305855},"t_ms":1796724024033}
+precompact-metric {"m":{"event":"first_chunk","ms":816.436782},"t_ms":1796724024033}
+precompact: 61 messages in, 61 sent, ~29681 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.625128,"msgs_in":61,"msgs_sent":61,"summary_applied":false,"tokens":29681.46376491383},"t_ms":1796724024445}
+precompact-metric {"m":{"event":"headers","ttfb_ms":766.818911},"t_ms":1796724025212}
+precompact-metric {"m":{"event":"first_chunk","ms":766.953289},"t_ms":1796724025212}
+precompact: 63 messages in, 63 sent, ~29901 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.771226,"msgs_in":63,"msgs_sent":63,"summary_applied":false,"tokens":29901.219918254144},"t_ms":1796724025377}
+precompact-metric {"m":{"event":"headers","ttfb_ms":795.918691},"t_ms":1796724026173}
+precompact-metric {"m":{"event":"first_chunk","ms":796.058938},"t_ms":1796724026173}
+precompact: 65 messages in, 65 sent, ~30054 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.6291899999999999,"msgs_in":65,"msgs_sent":65,"summary_applied":false,"tokens":30053.672522519268},"t_ms":1796724026632}
+precompact-metric {"m":{"event":"headers","ttfb_ms":781.377777},"t_ms":1796724027413}
+precompact-metric {"m":{"event":"first_chunk","ms":781.646285},"t_ms":1796724027414}
+precompact: 67 messages in, 67 sent, ~30169 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.606393,"msgs_in":67,"msgs_sent":67,"summary_applied":false,"tokens":30168.686726284664},"t_ms":1796724027533}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1783.7728849999999},"t_ms":1796724029317}
+precompact-metric {"m":{"event":"first_chunk","ms":1783.905818},"t_ms":1796724029317}
+precompact: 69 messages in, 69 sent, ~30329 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.635282,"msgs_in":69,"msgs_sent":69,"summary_applied":false,"tokens":30329.010945401013},"t_ms":1796724029767}
+precompact-metric {"m":{"event":"headers","ttfb_ms":886.915923},"t_ms":1796724030654}
+precompact-metric {"m":{"event":"first_chunk","ms":887.0453200000001},"t_ms":1796724030654}
+precompact: 71 messages in, 71 sent, ~30444 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.701918,"msgs_in":71,"msgs_sent":71,"summary_applied":false,"tokens":30444.43683947066},"t_ms":1796724030801}
+precompact-metric {"m":{"event":"headers","ttfb_ms":987.54516},"t_ms":1796724031788}
+precompact-metric {"m":{"event":"first_chunk","ms":987.6720009999999},"t_ms":1796724031788}
+precompact: 73 messages in, 73 sent, ~30604 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.8515480000000001,"msgs_in":73,"msgs_sent":73,"summary_applied":false,"tokens":30604.39987533006},"t_ms":1796724032189}
+precompact-metric {"m":{"event":"headers","ttfb_ms":788.535906},"t_ms":1796724032977}
+precompact-metric {"m":{"event":"first_chunk","ms":788.665117},"t_ms":1796724032977}
+precompact: 75 messages in, 75 sent, ~30720 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.706691,"msgs_in":75,"msgs_sent":75,"summary_applied":false,"tokens":30720.22462102537},"t_ms":1796724033101}
+precompact-metric {"m":{"event":"headers","ttfb_ms":811.043723},"t_ms":1796724033912}
+precompact-metric {"m":{"event":"first_chunk","ms":811.346231},"t_ms":1796724033913}
+precompact: 77 messages in, 77 sent, ~30880 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.645133,"msgs_in":77,"msgs_sent":77,"summary_applied":false,"tokens":30879.837043885007},"t_ms":1796724034332}
+precompact-metric {"m":{"event":"headers","ttfb_ms":807.963701},"t_ms":1796724035140}
+precompact-metric {"m":{"event":"first_chunk","ms":808.127475},"t_ms":1796724035140}
+precompact: 79 messages in, 79 sent, ~30996 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.648161,"msgs_in":79,"msgs_sent":79,"summary_applied":false,"tokens":30996.0483933861},"t_ms":1796724035267}
+precompact-metric {"m":{"event":"headers","ttfb_ms":904.192796},"t_ms":1796724036172}
+precompact-metric {"m":{"event":"first_chunk","ms":904.326419},"t_ms":1796724036172}
+precompact: 81 messages in, 81 sent, ~31155 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.7138650000000001,"msgs_in":81,"msgs_sent":81,"summary_applied":false,"tokens":31155.3203164828},"t_ms":1796724036613}
+precompact-metric {"m":{"event":"headers","ttfb_ms":736.5918879999999},"t_ms":1796724037349}
+precompact-metric {"m":{"event":"first_chunk","ms":736.801955},"t_ms":1796724037349}
+precompact: 83 messages in, 83 sent, ~31374 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.758031,"msgs_in":83,"msgs_sent":83,"summary_applied":false,"tokens":31373.920942115445},"t_ms":1796724037477}
+precompact-metric {"m":{"event":"headers","ttfb_ms":748.846683},"t_ms":1796724038226}
+precompact-metric {"m":{"event":"first_chunk","ms":749.0815560000001},"t_ms":1796724038226}
+precompact: 85 messages in, 85 sent, ~31528 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.66547,"msgs_in":85,"msgs_sent":85,"summary_applied":false,"tokens":31527.80912574946},"t_ms":1796724038675}
+precompact-metric {"m":{"event":"headers","ttfb_ms":794.4047419999999},"t_ms":1796724039470}
+precompact-metric {"m":{"event":"first_chunk","ms":794.5317739999999},"t_ms":1796724039470}
+precompact: 87 messages in, 87 sent, ~31645 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.7037070000000001,"msgs_in":87,"msgs_sent":87,"summary_applied":false,"tokens":31644.7700458266},"t_ms":1796724039641}
+precompact-metric {"m":{"event":"headers","ttfb_ms":757.0121290000001},"t_ms":1796724040398}
+precompact-metric {"m":{"event":"first_chunk","ms":757.148477},"t_ms":1796724040398}
+precompact: 89 messages in, 89 sent, ~31803 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.81989,"msgs_in":89,"msgs_sent":89,"summary_applied":false,"tokens":31803.383825619963},"t_ms":1796724040827}
+precompact-metric {"m":{"event":"headers","ttfb_ms":991.527884},"t_ms":1796724041819}
+precompact-metric {"m":{"event":"first_chunk","ms":991.8099970000001},"t_ms":1796724041819}
+precompact: 91 messages in, 91 sent, ~31921 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.694521,"msgs_in":91,"msgs_sent":91,"summary_applied":false,"tokens":31920.696488960268},"t_ms":1796724041945}
+precompact-metric {"m":{"event":"headers","ttfb_ms":761.737715},"t_ms":1796724042707}
+precompact-metric {"m":{"event":"first_chunk","ms":761.867105},"t_ms":1796724042707}
+precompact: 93 messages in, 93 sent, ~32079 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.722889,"msgs_in":93,"msgs_sent":93,"summary_applied":false,"tokens":32078.998663327147},"t_ms":1796724043107}
+precompact-metric {"m":{"event":"headers","ttfb_ms":793.870962},"t_ms":1796724043901}
+precompact-metric {"m":{"event":"first_chunk","ms":794.046149},"t_ms":1796724043901}
+precompact: 95 messages in, 95 sent, ~32197 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.718676,"msgs_in":95,"msgs_sent":95,"summary_applied":false,"tokens":32196.652925121023},"t_ms":1796724044062}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1903.6380880000002},"t_ms":1796724045965}
+precompact-metric {"m":{"event":"first_chunk","ms":1903.768094},"t_ms":1796724045965}
+precompact: 97 messages in, 97 sent, ~32355 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.811087,"msgs_in":97,"msgs_sent":97,"summary_applied":false,"tokens":32354.651966931993},"t_ms":1796724046393}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1087.881149},"t_ms":1796724047481}
+precompact-metric {"m":{"event":"first_chunk","ms":1088.013281},"t_ms":1796724047481}
+precompact: 99 messages in, 99 sent, ~32473 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.864923,"msgs_in":99,"msgs_sent":99,"summary_applied":false,"tokens":32472.638114707264},"t_ms":1796724047623}
+precompact-metric {"m":{"event":"headers","ttfb_ms":695.260617},"t_ms":1796724048318}
+precompact-metric {"m":{"event":"first_chunk","ms":695.463348},"t_ms":1796724048319}
+precompact: 101 messages in, 101 sent, ~32630 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.8902019999999999,"msgs_in":101,"msgs_sent":101,"summary_applied":false,"tokens":32630.342156083156},"t_ms":1796724048767}
+precompact-metric {"m":{"event":"headers","ttfb_ms":754.254687},"t_ms":1796724049522}
+precompact-metric {"m":{"event":"first_chunk","ms":754.399939},"t_ms":1796724049522}
+precompact: 103 messages in, 103 sent, ~32848 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.932825,"msgs_in":103,"msgs_sent":103,"summary_applied":false,"tokens":32847.94235490093},"t_ms":1796724049683}
+precompact: compacting conversation in the background
+precompact-metric {"m":{"event":"headers","ttfb_ms":1257.557096},"t_ms":1796724050941}
+precompact-metric {"m":{"event":"first_chunk","ms":1257.8887650000001},"t_ms":1796724050941}
+precompact: 105 messages in, 105 sent, ~33003 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.9431179999999999,"msgs_in":105,"msgs_sent":105,"summary_applied":false,"tokens":33003.05238624303},"t_ms":1796724051386}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1065.2455810000001},"t_ms":1796724052451}
+precompact-metric {"m":{"event":"first_chunk","ms":1065.412524},"t_ms":1796724052451}
+precompact: 107 messages in, 107 sent, ~33122 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.888552,"msgs_in":107,"msgs_sent":107,"summary_applied":false,"tokens":33121.679742024506},"t_ms":1796724052645}
+precompact-metric {"m":{"event":"headers","ttfb_ms":807.366036},"t_ms":1796724053452}
+precompact-metric {"m":{"event":"first_chunk","ms":807.493365},"t_ms":1796724053452}
+precompact: 109 messages in, 109 sent, ~33279 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.792052,"msgs_in":109,"msgs_sent":109,"summary_applied":false,"tokens":33278.81584507689},"t_ms":1796724053904}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1335.2657},"t_ms":1796724055239}
+precompact-metric {"m":{"event":"first_chunk","ms":1335.410494},"t_ms":1796724055240}
+precompact: compacted conversation in 5.6s, replaces first 101 messages
+precompact: 111 messages in, 11 sent, ~15870 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.8274670000000001,"msgs_in":111,"msgs_sent":11,"summary_applied":true,"tokens":15870.344037784707},"t_ms":1796724055412}
+precompact-metric {"m":{"event":"headers","ttfb_ms":922.806081},"t_ms":1796724056335}
+precompact-metric {"m":{"event":"first_chunk","ms":922.996078},"t_ms":1796724056335}
+precompact: 113 messages in, 13 sent, ~19634 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.9094679999999999,"msgs_in":113,"msgs_sent":13,"summary_applied":true,"tokens":19634.442858778188},"t_ms":1796724056768}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1192.127608},"t_ms":1796724057960}
+precompact-metric {"m":{"event":"first_chunk","ms":1192.330678},"t_ms":1796724057960}
+precompact: 115 messages in, 15 sent, ~19740 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.901144,"msgs_in":115,"msgs_sent":15,"summary_applied":true,"tokens":19739.670260860854},"t_ms":1796724058121}
+precompact-metric {"m":{"event":"headers","ttfb_ms":679.72798},"t_ms":1796724058801}
+precompact-metric {"m":{"event":"first_chunk","ms":679.918759},"t_ms":1796724058802}
+precompact: 117 messages in, 17 sent, ~19908 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.94138,"msgs_in":117,"msgs_sent":17,"summary_applied":true,"tokens":19907.536594422647},"t_ms":1796724059231}
+precompact-metric {"m":{"event":"headers","ttfb_ms":763.4241059999999},"t_ms":1796724059995}
+precompact-metric {"m":{"event":"first_chunk","ms":763.639504},"t_ms":1796724059995}
+precompact: 119 messages in, 19 sent, ~20014 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.9411740000000001,"msgs_in":119,"msgs_sent":19,"summary_applied":true,"tokens":20013.768510503407},"t_ms":1796724060128}
+precompact-metric {"m":{"event":"headers","ttfb_ms":705.7285049999999},"t_ms":1796724060834}
+precompact-metric {"m":{"event":"first_chunk","ms":705.893912},"t_ms":1796724060834}
+precompact: 121 messages in, 21 sent, ~20181 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.965877,"msgs_in":121,"msgs_sent":21,"summary_applied":true,"tokens":20180.8346813563},"t_ms":1796724061275}
+precompact-metric {"m":{"event":"headers","ttfb_ms":945.8407239999999},"t_ms":1796724062221}
+precompact-metric {"m":{"event":"first_chunk","ms":945.972537},"t_ms":1796724062221}
+precompact: 123 messages in, 23 sent, ~20404 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.032425,"msgs_in":123,"msgs_sent":23,"summary_applied":true,"tokens":20404.07587509354},"t_ms":1796724062390}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1028.8243260000002},"t_ms":1796724063419}
+precompact-metric {"m":{"event":"first_chunk","ms":1028.9751039999999},"t_ms":1796724063419}
+precompact: 125 messages in, 25 sent, ~20551 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.050273,"msgs_in":125,"msgs_sent":25,"summary_applied":true,"tokens":20551.057955102897},"t_ms":1796724063886}
+precompact-metric {"m":{"event":"headers","ttfb_ms":756.766253},"t_ms":1796724064643}
+precompact-metric {"m":{"event":"first_chunk","ms":756.898356},"t_ms":1796724064643}
+precompact: 127 messages in, 27 sent, ~20659 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.953872,"msgs_in":127,"msgs_sent":27,"summary_applied":true,"tokens":20659.210851142227},"t_ms":1796724064800}
+precompact-metric {"m":{"event":"headers","ttfb_ms":803.318134},"t_ms":1796724065603}
+precompact-metric {"m":{"event":"first_chunk","ms":803.371084},"t_ms":1796724065603}
+precompact: 129 messages in, 29 sent, ~20825 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.947506,"msgs_in":129,"msgs_sent":29,"summary_applied":true,"tokens":20824.744452544764},"t_ms":1796724066057}
+precompact-metric {"m":{"event":"headers","ttfb_ms":824.5057340000001},"t_ms":1796724066882}
+precompact-metric {"m":{"event":"first_chunk","ms":824.789132},"t_ms":1796724066882}
+precompact: 131 messages in, 31 sent, ~20934 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.977091,"msgs_in":131,"msgs_sent":31,"summary_applied":true,"tokens":20933.743400211195},"t_ms":1796724067007}
+precompact-metric {"m":{"event":"headers","ttfb_ms":710.247654},"t_ms":1796724067717}
+precompact-metric {"m":{"event":"first_chunk","ms":710.4270740000001},"t_ms":1796724067717}
+precompact: 133 messages in, 33 sent, ~21099 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.000863,"msgs_in":133,"msgs_sent":33,"summary_applied":true,"tokens":21098.59080904422},"t_ms":1796724068126}
+precompact-metric {"m":{"event":"headers","ttfb_ms":742.282488},"t_ms":1796724068868}
+precompact-metric {"m":{"event":"first_chunk","ms":742.46395},"t_ms":1796724068869}
+precompact: 135 messages in, 35 sent, ~21208 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.936337,"msgs_in":135,"msgs_sent":35,"summary_applied":true,"tokens":21208.39338509453},"t_ms":1796724069020}
+precompact-metric {"m":{"event":"headers","ttfb_ms":886.893835},"t_ms":1796724069907}
+precompact-metric {"m":{"event":"first_chunk","ms":887.037168},"t_ms":1796724069907}
+precompact: 137 messages in, 37 sent, ~21373 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.030687,"msgs_in":137,"msgs_sent":37,"summary_applied":true,"tokens":21372.58572855158},"t_ms":1796724070336}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1556.7655230000003},"t_ms":1796724071893}
+precompact-metric {"m":{"event":"first_chunk","ms":1557.0419900000002},"t_ms":1796724071893}
+precompact: 139 messages in, 39 sent, ~21483 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.071045,"msgs_in":139,"msgs_sent":39,"summary_applied":true,"tokens":21483.152616808413},"t_ms":1796724072087}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1562.023421},"t_ms":1796724073649}
+precompact-metric {"m":{"event":"first_chunk","ms":1562.213347},"t_ms":1796724073649}
+precompact: 141 messages in, 41 sent, ~21647 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.001165,"msgs_in":141,"msgs_sent":41,"summary_applied":true,"tokens":21646.71895480286},"t_ms":1796724074077}
+precompact-metric {"m":{"event":"headers","ttfb_ms":739.560221},"t_ms":1796724074817}
+precompact-metric {"m":{"event":"first_chunk","ms":739.812122},"t_ms":1796724074817}

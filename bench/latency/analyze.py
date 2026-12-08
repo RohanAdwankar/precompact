@@ -42,9 +42,10 @@ import re
 for r in runs: r["idx"] = re.sub(r"-try\d+$", "", r["run"])
 all_runs = runs; runs = [r for r in runs if not r["contaminated"]]  # contaminated runs stay in the table, flagged, and are left out of the intervals
 rng = np.random.default_rng(0)
-ARMS = sorted({r["arm"] for r in runs}, key=lambda a: a != "native")  # first group is the reference
-def boot(key):
-    n = [r[key] for r in runs if r["arm"] == ARMS[0]]; p = [r[key] for r in runs if r["arm"] == ARMS[1]]
+ARMS = sorted({r["arm"] for r in runs}, key=lambda a: (a != "native", a))  # first group is the reference; every other group is compared against it
+def boot(key, g=None):
+    g = g or ARMS[1]
+    n = [r[key] for r in runs if r["arm"] == ARMS[0]]; p = [r[key] for r in runs if r["arm"] == g]
     if not n or not p: return None
     diffs = [np.mean(rng.choice(p, len(p))) - np.mean(rng.choice(n, len(n))) for _ in range(10000)]
     return float(np.mean(p) - np.mean(n)), float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))
@@ -52,9 +53,11 @@ lines = ["| run | arm | turns | session s | median s | p95 s | max s | median tt
 for r in sorted(all_runs, key=lambda r: (r["idx"], r["arm"])):
     lines.append(f"| {r['run']} | {r['arm']} | {r['turns']} | {r['session']:.0f} | {r['median']:.2f} | {r['p95']:.1f} | {r['max']:.1f} | {r['ttft_med']:.2f} | {r['native_compactions']} | {r['events']} | {r['excess']:.0f} | {r['max_held_ms'] if r['max_held_ms'] is None else round(r['max_held_ms'], 1)} | {r['maxload']}{' (contaminated, excluded)' if r['contaminated'] else ''} | {r['correct']}/{r['turns']} |")
 lines.append("")
-lines.append(f"groups compared: {ARMS[1]} minus {ARMS[0]}; runs per group: " + ", ".join(f"{a} {sum(1 for r in runs if r['arm'] == a)}" for a in ARMS))
-for key, name in (("native_compactions", "claude code's own compactions per run"), ("session", "M1 session time s"), ("p95", "M2 p95 turn s"), ("max", "M2 max turn s"), ("excess", "M3 compaction-turn excess s"), ("median", "median turn s")):
-    b = boot(key); lines.append(f"{name}: precompact minus native = {b[0]:+.1f} (95% bootstrap interval {b[1]:+.1f} to {b[2]:+.1f})" if b else f"{name}: needs both arms")
+lines.append(f"reference group {ARMS[0]}; runs per group: " + ", ".join(f"{a} {sum(1 for r in runs if r['arm'] == a)}" for a in ARMS))
+for g in ARMS[1:]:
+  lines.append(f"### {g} minus {ARMS[0]}")
+  for key, name in (("native_compactions", "claude code's own compactions per run"), ("session", "M1 session time s"), ("p95", "M2 p95 turn s"), ("max", "M2 max turn s"), ("excess", "M3 compaction-turn excess s"), ("median", "median turn s")):
+    b = boot(key, g); lines.append(f"{name}: {b[0]:+.1f} (95% bootstrap interval {b[1]:+.1f} to {b[2]:+.1f})" if b else f"{name}: needs both groups")
 open(prefix + ".md", "w").write("\n".join(lines) + "\n"); print("\n".join(lines))
 fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), dpi=150, sharey=True)
 for ax, arm, title in zip(axes, ARMS, ARMS):
