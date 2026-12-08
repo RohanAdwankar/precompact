@@ -120,12 +120,18 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
             return Err("prefix too small to be worth a summary".into());
         }
         eprintln!("precompact: compacting conversation in the background");
-        let mut req = json!({"model": body["model"], "max_tokens": 4096, "system": body["system"],
+        let mut req = json!({"model": body["model"], "max_tokens": 4096, "system": body["system"], "thinking": {"type": "disabled"},
             "tools": body["tools"], "tool_choice": {"type": "none"}, "messages": &msgs[..cut]});
         req["messages"].as_array_mut().unwrap().push(json!({"role": "user", "content": SUMMARY_PROMPT}));
-        let resp: Value = app.http.post(format!("{}/v1/messages", app.upstream)).headers(headers).json(&req)
-            .send().await.map_err(|e| e.to_string())?.json().await.map_err(|e| e.to_string())?;
-        let text = resp["content"].as_array().and_then(|c| c.iter().find_map(|b| b["text"].as_str())).ok_or(resp.to_string())?.to_string();
+        let mut text = None;
+        for _ in 0..2 {  // the model sometimes answers with an empty message; one retry costs less than another stretch of an oversized context
+            let resp: Value = app.http.post(format!("{}/v1/messages", app.upstream)).headers(headers.clone()).json(&req)
+                .send().await.map_err(|e| e.to_string())?.json().await.map_err(|e| e.to_string())?;
+            text = resp["content"].as_array().and_then(|c| c.iter().find_map(|b| b["text"].as_str())).map(str::to_string);
+            if text.is_some() { break; }
+            eprintln!("precompact: summary call returned no text: {resp}");
+        }
+        let text = text.ok_or("summary call returned no text twice")?;
         Ok::<_, String>((cut, text))
     }.await;
     let mut sessions = app.sessions.lock().unwrap();

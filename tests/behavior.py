@@ -3,6 +3,7 @@ import json, os, subprocess, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 seen = []
+state = {"empty_next": False, "thinking": []}
 
 class Up(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -11,8 +12,11 @@ class Up(BaseHTTPRequestHandler):
         last = body["messages"][-1]["content"]; summarizing = isinstance(last, str) and last.startswith("Write the notes")
         seen.append((summarizing, body["messages"]))
         if summarizing:
+            state["thinking"].append(body.get("thinking"))
             time.sleep(1.5)
-        out = json.dumps({"content": [{"type": "text", "text": "SUMMARY" if summarizing else "ok"}]}).encode()
+        empty = summarizing and state["empty_next"]
+        if empty: state["empty_next"] = False
+        out = json.dumps({"content": [] if empty else [{"type": "text", "text": "SUMMARY" if summarizing else "ok"}]}).encode()
         self.send_response(200); self.send_header("content-length", str(len(out))); self.end_headers(); self.wfile.write(out)
 
 srv = ThreadingHTTPServer(("127.0.0.1", 18901), Up)
@@ -63,6 +67,17 @@ try:
     call([{"role": "user", "content": "q0 " + "x" * 400}, {"role": "assistant", "content": "different"}, {"role": "user", "content": "new"}])
     call(full[:1] + [{"role": "assistant", "content": "rewritten"}] + full[2:])
     assert "SUMMARY" not in json.dumps(seen[-1][1]), "stale summary applied after history changed"
+    # a summary call that comes back empty must be retried, not skipped, and the summary call must not use thinking
+    def other(n):
+        return [{"role": "user", "content": "other-session " + m["content"]} if m["role"] == "user" else m for m in convo(n)]
+    state["empty_next"] = True; before = sum(1 for s, _ in seen if s)
+    for n in range(1, 13): call(other(n))
+    time.sleep(5)
+    call(other(13))
+    sent = seen[-1][1]
+    assert sum(1 for s, _ in seen if s) - before >= 2, "an empty summary response was not retried"
+    assert "SUMMARY" in sent[0]["content"], "no summary applied after an empty summary response"
+    assert all(t == {"type": "disabled"} for t in state["thinking"]), f"summary requests must disable thinking: {state['thinking']}"
     print("ok")
 finally:
     proxy.kill()
