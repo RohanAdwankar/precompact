@@ -35,7 +35,7 @@ def run(idx, rule, kind, S, rep, real, trace=None, scale=1.0, adapt=False):
             else: sizes.append(len(raw) / 4); time.sleep(reply); txt = "ok"
             out = json.dumps({"type": "message", "role": "assistant", "stop_reason": "end_turn", "content": [{"type": "text", "text": txt}]}).encode()
             self.send_response(200); self.send_header("content-length", str(len(out))); self.end_headers(); self.wfile.write(out)
-    port = 20000 + idx * 3; srv = ThreadingHTTPServer(("127.0.0.1", port), Up); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    port = int(os.environ.get("PORT_BASE", "20000")) + idx * 3; srv = ThreadingHTTPServer(("127.0.0.1", port), Up); threading.Thread(target=srv.serve_forever, daemon=True).start()
     kind_rule, val = rule
     env = {**os.environ, "PRECOMPACT_UPSTREAM": f"http://127.0.0.1:{port}", "PRECOMPACT_LISTEN": f"127.0.0.1:{port + 1}", "PRECOMPACT_WINDOW": str(L), "PRECOMPACT_FRACTION": "1", "PRECOMPACT_METRICS": "1", "PRECOMPACT_ADAPT": "1" if adapt else "0", "PRECOMPACT_SUMMARY_GUESS": str(60 * scale), "PRECOMPACT_MIN_GAP": str(1.0 * scale)}
     if kind_rule == "fixed": env.update(PRECOMPACT_PREDICT="0", PRECOMPACT_START_FLOOR=str(val))
