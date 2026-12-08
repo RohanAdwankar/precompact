@@ -1,4 +1,4 @@
-# Terminal-Bench 4.0 hard set: native vs precompact, table as of 2026-12-08 18:30 UTC
+# Terminal-Bench 4.0 hard set: native vs precompact, table as of 2026-12-08 18:05 UTC
 
 `results.md` lists every run (task, arm, pass, reward, agent wall-clock, native compactions, proxy summaries applied / started, summary failure reasons, proxy build, assistant messages, cost) and every pair, with paired bootstrap intervals from `paired.py`. `runs.json` is the raw collector output. `wallclock.png` and `compactions.png` are the figures. Terminal-Bench 4.0, harbor 0.28.0, claude-sonnet-5-5, native window 50000, 8 h task limit, run on mac-box (aarch64, images under emulation, up to five containers sharing the box). Pass 3 (precompact v4) is still running; its rows show as running.
 
