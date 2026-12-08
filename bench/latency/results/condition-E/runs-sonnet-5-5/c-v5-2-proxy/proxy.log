@@ -1,0 +1,478 @@
+precompact: listening on 127.0.0.1:9831, run claude with ANTHROPIC_BASE_URL=http://127.0.0.1:9831
+precompact-metric {"m":{"event":"headers","ttfb_ms":149.864156},"t_ms":1796763014866}
+precompact: 2 messages in, 2 sent, ~19268 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.424844,"msgs_in":2,"msgs_sent":2,"summary_applied":false,"tokens":19268.5},"t_ms":1796763014882}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1292.7282209999998},"t_ms":1796763016174}
+precompact-metric {"m":{"event":"first_chunk","ms":1292.857127},"t_ms":1796763016174}
+precompact: 5 messages in, 5 sent, ~34184 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.5199039999999999,"msgs_in":5,"msgs_sent":5,"summary_applied":false,"tokens":34183.788696577314},"t_ms":1796763016600}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvECPsiphRVdS46y59S","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvECzqv7mGkSqsGTSFA","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1088.588002},"t_ms":1796763017689}
+precompact-metric {"m":{"event":"first_chunk","ms":1088.716523},"t_ms":1796763017689}
+precompact: 8 messages in, 8 sent, ~41402 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.553831,"msgs_in":8,"msgs_sent":8,"summary_applied":false,"tokens":41402.28625941643},"t_ms":1796763017742}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvEH79EgZC7srj6fjPg","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvEHh7wWv3qJMB1EJDf","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1240.375855},"t_ms":1796763018983}
+precompact-metric {"m":{"event":"first_chunk","ms":1240.487525},"t_ms":1796763018983}
+precompact: 11 messages in, 11 sent, ~49023 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.466214,"msgs_in":11,"msgs_sent":11,"summary_applied":false,"tokens":49022.50536912752},"t_ms":1796763019042}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvENbJ7F9fGUA7H4KL5","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvEPgnDGo9h4iCtTb2d","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1075.936976},"t_ms":1796763020118}
+precompact-metric {"m":{"event":"first_chunk","ms":1076.0395270000001},"t_ms":1796763020118}
+precompact: 14 messages in, 14 sent, ~56599 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.48675999999999997,"msgs_in":14,"msgs_sent":14,"summary_applied":false,"tokens":56599.42219763384},"t_ms":1796763020147}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvETEbTm6j3eria17A4","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvETxFs44VqUm2S2JEp","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1173.343762},"t_ms":1796763021321}
+precompact-metric {"m":{"event":"first_chunk","ms":1173.715229},"t_ms":1796763021321}
+precompact: 17 messages in, 17 sent, ~64110 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.6816650000000001,"msgs_in":17,"msgs_sent":17,"summary_applied":false,"tokens":64109.63140127681},"t_ms":1796763021404}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvEYh1Vkcsi4g7UyQbm","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvEZLxRMgNCvD6ERWes","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1077.997063},"t_ms":1796763022482}
+precompact-metric {"m":{"event":"first_chunk","ms":1078.1644059999999},"t_ms":1796763022482}
+precompact: 20 messages in, 20 sent, ~71475 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.859139,"msgs_in":20,"msgs_sent":20,"summary_applied":false,"tokens":71474.8451351746},"t_ms":1796763022560}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvEddAxuXEzu5xxmX1o","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvEeHrdRNUTyEvCeVQJ","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1148.627125},"t_ms":1796763023708}
+precompact-metric {"m":{"event":"first_chunk","ms":1148.739559},"t_ms":1796763023708}
+precompact: 23 messages in, 23 sent, ~78742 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.537891,"msgs_in":23,"msgs_sent":23,"summary_applied":false,"tokens":78742.09296910386},"t_ms":1796763023767}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvEirCq1r3yVfymg9ek","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvEjQgmXQFqhVdx7hFy","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1420.071582},"t_ms":1796763025188}
+precompact-metric {"m":{"event":"first_chunk","ms":1420.1708179999998},"t_ms":1796763025188}
+precompact: 26 messages in, 26 sent, ~86113 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.6731900000000001,"msgs_in":26,"msgs_sent":26,"summary_applied":false,"tokens":86112.944962461},"t_ms":1796763025271}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvEqFRBCy8iytLcmq4A","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvEqy5kBtDwN6Uezrmp","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1276.8440509999998},"t_ms":1796763026548}
+precompact-metric {"m":{"event":"first_chunk","ms":1276.967836},"t_ms":1796763026548}
+precompact: 29 messages in, 29 sent, ~93541 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.684645,"msgs_in":29,"msgs_sent":29,"summary_applied":false,"tokens":93541.09201399343},"t_ms":1796763026624}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvEw1Sa43f51us8fAjQ","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvEwhcTwYRLjbE4Pnzs","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1203.615521},"t_ms":1796763027828}
+precompact-metric {"m":{"event":"first_chunk","ms":1203.76236},"t_ms":1796763027828}
+precompact: 32 messages in, 32 sent, ~100811 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.6534289999999999,"msgs_in":32,"msgs_sent":32,"summary_applied":false,"tokens":100810.672833799},"t_ms":1796763027875}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvF2Nee771EdpedTaL1","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvF3Kx7A3BLCS84GgYw","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1291.8901549999998},"t_ms":1796763029167}
+precompact-metric {"m":{"event":"first_chunk","ms":1292.0212609999999},"t_ms":1796763029167}
+precompact: 35 messages in, 35 sent, ~108140 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.684014,"msgs_in":35,"msgs_sent":35,"summary_applied":false,"tokens":108140.47474723274},"t_ms":1796763029227}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvF8CPqoLtoLouub9Zw","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvF8x37XD8khPKqCyCJ","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1084.162933},"t_ms":1796763030311}
+precompact-metric {"m":{"event":"first_chunk","ms":1084.271107},"t_ms":1796763030311}
+precompact: 38 messages in, 38 sent, ~115483 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.775259,"msgs_in":38,"msgs_sent":38,"summary_applied":false,"tokens":115483.21168113654},"t_ms":1796763030382}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFD55hdzQdrYArBfzj","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFEpzurNt8LvzMVaDT","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1219.403295},"t_ms":1796763031602}
+precompact-metric {"m":{"event":"first_chunk","ms":1219.597488},"t_ms":1796763031602}
+precompact: 41 messages in, 41 sent, ~122879 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.900481,"msgs_in":41,"msgs_sent":41,"summary_applied":false,"tokens":122879.27291316108},"t_ms":1796763031641}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFJVWtB7ATeZXwapfv","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFKRpU5iyNVj6KGTsW","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1319.546846},"t_ms":1796763032960}
+precompact-metric {"m":{"event":"first_chunk","ms":1319.664767},"t_ms":1796763032960}
+precompact: 44 messages in, 44 sent, ~130247 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.939087,"msgs_in":44,"msgs_sent":44,"summary_applied":false,"tokens":130247.26621137005},"t_ms":1796763033044}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFQVvBy2HPaPQqRAwZ","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFRFZZeHrP5FpM615J","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1203.168783},"t_ms":1796763034248}
+precompact-metric {"m":{"event":"first_chunk","ms":1203.301127},"t_ms":1796763034248}
+precompact: 47 messages in, 47 sent, ~137610 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.035056,"msgs_in":47,"msgs_sent":47,"summary_applied":false,"tokens":137609.88844847545},"t_ms":1796763034304}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFVssmASketNvuWYr8","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFWhyp5LhqeVFMrG2K","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1216.122011},"t_ms":1796763035520}
+precompact-metric {"m":{"event":"first_chunk","ms":1216.2863459999999},"t_ms":1796763035520}
+precompact: 50 messages in, 50 sent, ~144870 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.892993,"msgs_in":50,"msgs_sent":50,"summary_applied":false,"tokens":144869.61825017337},"t_ms":1796763035601}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFbTEb6PMsB3tTbjfQ","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFcQn77PqyygcRG7o1","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1388.6290589999999},"t_ms":1796763036989}
+precompact-metric {"m":{"event":"first_chunk","ms":1388.847811},"t_ms":1796763036989}
+precompact: 53 messages in, 53 sent, ~152177 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.399444,"msgs_in":53,"msgs_sent":53,"summary_applied":false,"tokens":152176.5793895365},"t_ms":1796763037057}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFhcp47BWJDYcvLGhY","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFiTREBPmSCa4PsRX2","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1322.9017629999998},"t_ms":1796763038380}
+precompact-metric {"m":{"event":"first_chunk","ms":1323.0159859999999},"t_ms":1796763038380}
+precompact: 56 messages in, 56 sent, ~159496 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.9718249999999999,"msgs_in":56,"msgs_sent":56,"summary_applied":false,"tokens":159495.8197349907},"t_ms":1796763038462}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFoei2V1S3775qyMa4","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFpUKDyhSji1R17ZEx","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1609.6803419999999},"t_ms":1796763040071}
+precompact-metric {"m":{"event":"first_chunk","ms":1609.854828},"t_ms":1796763040072}
+precompact: 59 messages in, 59 sent, ~166861 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.013894,"msgs_in":59,"msgs_sent":59,"summary_applied":false,"tokens":166861.46183571796},"t_ms":1796763040113}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFw4SqKfztcz2GpC2V","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvFwsK5DK3NmZ7nWRBz","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1656.886269},"t_ms":1796763041770}
+precompact-metric {"m":{"event":"first_chunk","ms":1657.006428},"t_ms":1796763041770}
+precompact: 59 messages in, 59 sent, ~170794 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.9826710000000001,"msgs_in":59,"msgs_sent":59,"summary_applied":false,"tokens":170793.79106641936},"t_ms":1796763041876}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvG4F3Go9d56XUzgBEi","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvG58sT3pjy2AHMUDif","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1133.480336},"t_ms":1796763043010}
+precompact-metric {"m":{"event":"first_chunk","ms":1133.650224},"t_ms":1796763043010}
+precompact: 5 messages in, 5 sent, ~18669 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.297243,"msgs_in":5,"msgs_sent":5,"summary_applied":false,"tokens":18669.25},"t_ms":1796763052341}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1205.969697},"t_ms":1796763053548}
+precompact-metric {"m":{"event":"first_chunk","ms":1206.122846},"t_ms":1796763053548}
+precompact: 8 messages in, 8 sent, ~32975 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.330442,"msgs_in":8,"msgs_sent":8,"summary_applied":false,"tokens":32975.06903062523},"t_ms":1796763053664}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1090.608008},"t_ms":1796763054754}
+precompact-metric {"m":{"event":"first_chunk","ms":1090.756595},"t_ms":1796763054754}
+precompact: 11 messages in, 11 sent, ~40593 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.48428099999999996,"msgs_in":11,"msgs_sent":11,"summary_applied":false,"tokens":40593.49278566707},"t_ms":1796763054809}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvH1ZqZvUoGqXJKxVFe","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvH2CY7vT5u8A4Jd41V","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1160.708325},"t_ms":1796763055970}
+precompact-metric {"m":{"event":"first_chunk","ms":1160.9260530000001},"t_ms":1796763055970}
+precompact: 14 messages in, 14 sent, ~48156 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.47690200000000005,"msgs_in":14,"msgs_sent":14,"summary_applied":false,"tokens":48156.14410250816},"t_ms":1796763056011}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvH6fvSriMXUKh5i9YL","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvH7GPK8v6KvmxbbvS7","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1189.254924},"t_ms":1796763057200}
+precompact-metric {"m":{"event":"first_chunk","ms":1189.38324},"t_ms":1796763057200}
+precompact: 17 messages in, 17 sent, ~55557 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.662596,"msgs_in":17,"msgs_sent":17,"summary_applied":false,"tokens":55557.248807400705},"t_ms":1796763057259}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvHCCoaRNfTEUcY9T4G","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvHCxSs8ATRnW6BnrH9","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1371.903903},"t_ms":1796763058631}
+precompact-metric {"m":{"event":"first_chunk","ms":1372.04875},"t_ms":1796763058632}
+precompact: 20 messages in, 20 sent, ~62969 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.812779,"msgs_in":20,"msgs_sent":20,"summary_applied":false,"tokens":62969.44772411835},"t_ms":1796763058719}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvHJFS8ZQ9krjUKEvyK","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvHJtP9xrNwHJ7F1dqH","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1375.011629},"t_ms":1796763060094}
+precompact-metric {"m":{"event":"first_chunk","ms":1375.1244439999998},"t_ms":1796763060095}
+precompact: 23 messages in, 23 sent, ~70430 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.520291,"msgs_in":23,"msgs_sent":23,"summary_applied":false,"tokens":70429.65730767304},"t_ms":1796763060176}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvHQUVLZX6Wh5ohLDY4","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvHR6CVTcxcwKybHMzX","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1191.857162},"t_ms":1796763061368}
+precompact-metric {"m":{"event":"first_chunk","ms":1191.9650980000001},"t_ms":1796763061368}
+precompact: 26 messages in, 26 sent, ~77822 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.589224,"msgs_in":26,"msgs_sent":26,"summary_applied":false,"tokens":77821.95023033032},"t_ms":1796763061430}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvHVxdxjEUg31Uihyek","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvHWg3r7uerpo4uQz74","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1324.8668750000002},"t_ms":1796763062755}
+precompact-metric {"m":{"event":"first_chunk","ms":1324.984787},"t_ms":1796763062755}
+precompact: 29 messages in, 29 sent, ~85238 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.562354,"msgs_in":29,"msgs_sent":29,"summary_applied":false,"tokens":85237.99482211962},"t_ms":1796763062832}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvHbsb93LA86gY9C742","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvHceE6bn56WtGhiY87","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1239.376152},"t_ms":1796763064071}
+precompact-metric {"m":{"event":"first_chunk","ms":1239.564344},"t_ms":1796763064071}
+precompact: 32 messages in, 32 sent, ~92612 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.8735350000000001,"msgs_in":32,"msgs_sent":32,"summary_applied":false,"tokens":92611.60429957228},"t_ms":1796763064136}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvHhTwi3bQZsosqBrcw","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvHiG4jHd5NNdMvMhqe","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":3304.412599},"t_ms":1796763067441}
+precompact-metric {"m":{"event":"first_chunk","ms":3304.637044},"t_ms":1796763067441}
+precompact: 35 messages in, 35 sent, ~99949 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.588836,"msgs_in":35,"msgs_sent":35,"summary_applied":false,"tokens":99949.06566490734},"t_ms":1796763067499}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvHwq92XLD6Zb2KpYm2","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvHxbmfW6JHfTcxWotf","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1349.5870029999999},"t_ms":1796763068849}
+precompact-metric {"m":{"event":"first_chunk","ms":1349.8723049999999},"t_ms":1796763068849}
+precompact: 38 messages in, 38 sent, ~107364 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.637743,"msgs_in":38,"msgs_sent":38,"summary_applied":false,"tokens":107363.72007823703},"t_ms":1796763068901}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJ3pYt6YCuPvdJWcAb","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJ4VEdpPL9RJ2wBMwY","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1774.6238560000002},"t_ms":1796763070675}
+precompact-metric {"m":{"event":"first_chunk","ms":1774.789824},"t_ms":1796763070676}
+precompact: 41 messages in, 41 sent, ~114683 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.671249,"msgs_in":41,"msgs_sent":41,"summary_applied":false,"tokens":114682.65206212735},"t_ms":1796763070702}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJBURaVYfjiJt15Bkw","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJCLGciPaDAHfqb6Qq","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1269.609413},"t_ms":1796763071971}
+precompact-metric {"m":{"event":"first_chunk","ms":1269.7267239999999},"t_ms":1796763071972}
+precompact: 44 messages in, 44 sent, ~122015 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.751347,"msgs_in":44,"msgs_sent":44,"summary_applied":false,"tokens":122015.03397373794},"t_ms":1796763072060}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJHGvq9ZqJcKwQWRnk","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJJGhuny9PkDvYo4Hg","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1262.2053979999998},"t_ms":1796763073323}
+precompact-metric {"m":{"event":"first_chunk","ms":1262.330065},"t_ms":1796763073323}
+precompact: 47 messages in, 47 sent, ~129430 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.720412,"msgs_in":47,"msgs_sent":47,"summary_applied":false,"tokens":129430.08911579939},"t_ms":1796763073361}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJNrXgwPpLSVBMXJby","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJPn6NutrvvXyyGKT4","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1415.281897},"t_ms":1796763074777}
+precompact-metric {"m":{"event":"first_chunk","ms":1415.402665},"t_ms":1796763074777}
+precompact: 50 messages in, 50 sent, ~136689 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.829089,"msgs_in":50,"msgs_sent":50,"summary_applied":false,"tokens":136688.83039788724},"t_ms":1796763074865}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJVHywj9e9kDFbMj2z","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJW7bdFZ79756C8rB9","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1251.8121930000002},"t_ms":1796763076117}
+precompact-metric {"m":{"event":"first_chunk","ms":1251.924828},"t_ms":1796763076117}
+precompact: 53 messages in, 53 sent, ~144013 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.863479,"msgs_in":53,"msgs_sent":53,"summary_applied":false,"tokens":144012.57380322836},"t_ms":1796763076176}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJas6UYALFSKiL2YcH","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJbnAGLsB57c5PmMhd","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1499.232902},"t_ms":1796763077675}
+precompact-metric {"m":{"event":"first_chunk","ms":1499.4996350000001},"t_ms":1796763077675}
+precompact: 56 messages in, 56 sent, ~151223 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.388127,"msgs_in":56,"msgs_sent":56,"summary_applied":false,"tokens":151222.6948034773},"t_ms":1796763077737}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJhbektNo2csXzwNVw","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJiSG8SYJWPFxJeafP","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1364.500396},"t_ms":1796763079102}
+precompact-metric {"m":{"event":"first_chunk","ms":1364.683988},"t_ms":1796763079102}
+precompact: 59 messages in, 59 sent, ~158500 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.990382,"msgs_in":59,"msgs_sent":59,"summary_applied":false,"tokens":158500.016564055},"t_ms":1796763079135}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJobKB3ZA1xEBHGF5g","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJpTQRKkvFQpziPoHA","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1477.705209},"t_ms":1796763080612}
+precompact-metric {"m":{"event":"first_chunk","ms":1478.1046099999999},"t_ms":1796763080613}
+precompact: 62 messages in, 62 sent, ~165734 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.990223,"msgs_in":62,"msgs_sent":62,"summary_applied":false,"tokens":165733.56555623768},"t_ms":1796763080690}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJvGAGsVE5cREUJGbZ","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvJxCjXRavTgAsHgfNZ","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1347.165151},"t_ms":1796763082037}
+precompact-metric {"m":{"event":"first_chunk","ms":1347.460451},"t_ms":1796763082038}
+precompact: 62 messages in, 62 sent, ~169642 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.018159,"msgs_in":62,"msgs_sent":62,"summary_applied":false,"tokens":169642.36126999094},"t_ms":1796763082148}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvK2PkQVtZ2ssxc51q3","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvK3GbAL9RJ6dv45wET","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1414.368678},"t_ms":1796763083562}
+precompact-metric {"m":{"event":"first_chunk","ms":1414.472637},"t_ms":1796763083562}
+precompact: 5 messages in, 5 sent, ~18448 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.326497,"msgs_in":5,"msgs_sent":5,"summary_applied":false,"tokens":18447.75},"t_ms":1796763090358}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1462.219848},"t_ms":1796763091820}
+precompact-metric {"m":{"event":"first_chunk","ms":1462.440147},"t_ms":1796763091820}
+precompact: 8 messages in, 8 sent, ~32671 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.34182,"msgs_in":8,"msgs_sent":8,"summary_applied":false,"tokens":32671.19803228036},"t_ms":1796763091932}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1032.3210860000002},"t_ms":1796763092965}
+precompact-metric {"m":{"event":"first_chunk","ms":1032.6344629999999},"t_ms":1796763092965}
+precompact: 11 messages in, 11 sent, ~40373 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.402585,"msgs_in":11,"msgs_sent":11,"summary_applied":false,"tokens":40372.6348504731},"t_ms":1796763093033}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvKqNkYEXTRAT3o8KzN","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvKrQkoREL29dALx8Fx","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1014.921521},"t_ms":1796763094048}
+precompact-metric {"m":{"event":"first_chunk","ms":1015.023525},"t_ms":1796763094048}
+precompact: 14 messages in, 14 sent, ~47931 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.431776,"msgs_in":14,"msgs_sent":14,"summary_applied":false,"tokens":47930.525040484616},"t_ms":1796763094083}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvKuLNpmEpuv6Ebm6w3","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvKv4n75Z3zwit5CEp1","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1052.473637},"t_ms":1796763095135}
+precompact-metric {"m":{"event":"first_chunk","ms":1052.655304},"t_ms":1796763095135}
+precompact: 17 messages in, 17 sent, ~55447 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.544543,"msgs_in":17,"msgs_sent":17,"summary_applied":false,"tokens":55446.78306990559},"t_ms":1796763095244}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvKzShtvbNJHKPgnsc2","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvL18sgY2t1zxm1Bkzx","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1181.783177},"t_ms":1796763096426}
+precompact-metric {"m":{"event":"first_chunk","ms":1181.906209},"t_ms":1796763096426}
+precompact: 20 messages in, 20 sent, ~62841 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.463396,"msgs_in":20,"msgs_sent":20,"summary_applied":false,"tokens":62841.146725949875},"t_ms":1796763096493}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvL5kSMBzhifNstyxri","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvL6NeJfSq15EpwQ5M9","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1120.27221},"t_ms":1796763097613}
+precompact-metric {"m":{"event":"first_chunk","ms":1120.379766},"t_ms":1796763097613}
+precompact: 23 messages in, 23 sent, ~70249 tokens
+precompact-metric {"m":{"event":"request","held_ms":2.306454,"msgs_in":23,"msgs_sent":23,"summary_applied":false,"tokens":70248.97650941565},"t_ms":1796763097703}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLAuVsoB7hXEgLhNSj","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLBZSZGhM6VjNWySZE","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1044.523804},"t_ms":1796763098748}
+precompact-metric {"m":{"event":"first_chunk","ms":1044.642439},"t_ms":1796763098748}
+precompact: 26 messages in, 26 sent, ~77675 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.645853,"msgs_in":26,"msgs_sent":26,"summary_applied":false,"tokens":77674.68180205747},"t_ms":1796763098805}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLFc2U5Rp6Hdk7bV7W","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLGSdTn398cgekXAVc","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1150.373967},"t_ms":1796763099956}
+precompact-metric {"m":{"event":"first_chunk","ms":1150.48797},"t_ms":1796763099956}
+precompact: 29 messages in, 29 sent, ~85090 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.5637660000000001,"msgs_in":29,"msgs_sent":29,"summary_applied":false,"tokens":85089.5368031359},"t_ms":1796763100007}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLLo4dXoeNkuK4LUV4","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLMSm51j8vfHkxFNsZ","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1119.3829779999999},"t_ms":1796763101127}
+precompact-metric {"m":{"event":"first_chunk","ms":1119.630062},"t_ms":1796763101127}
+precompact: 32 messages in, 32 sent, ~92349 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.1028,"msgs_in":32,"msgs_sent":32,"summary_applied":false,"tokens":92348.8113639039},"t_ms":1796763101155}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLReGfd4h1kQmyviGU","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLT5b9mTjZN4eKMraD","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1131.439248},"t_ms":1796763102287}
+precompact-metric {"m":{"event":"first_chunk","ms":1131.623931},"t_ms":1796763102287}
+precompact: 35 messages in, 35 sent, ~99629 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.7036199999999999,"msgs_in":35,"msgs_sent":35,"summary_applied":false,"tokens":99629.27460733395},"t_ms":1796763102365}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLWpKDnxncM8EWfYWb","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLXbCSRfQ36hiau4nw","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1578.729465},"t_ms":1796763103944}
+precompact-metric {"m":{"event":"first_chunk","ms":1578.8391229999997},"t_ms":1796763103944}
+precompact: 38 messages in, 38 sent, ~106965 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.6762330000000001,"msgs_in":38,"msgs_sent":38,"summary_applied":false,"tokens":106964.97657604702},"t_ms":1796763104015}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLduDJHSHTkvnF779o","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLeonZt8cVb4fPtetz","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1190.523788},"t_ms":1796763105205}
+precompact-metric {"m":{"event":"first_chunk","ms":1190.6391},"t_ms":1796763105206}
+precompact: 41 messages in, 41 sent, ~114396 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.696285,"msgs_in":41,"msgs_sent":41,"summary_applied":false,"tokens":114395.8847492267},"t_ms":1796763105277}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLjK9aNhe1v1a26PMS","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLkAkHKhCA44GRGTrG","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1613.122972},"t_ms":1796763106890}
+precompact-metric {"m":{"event":"first_chunk","ms":1613.220809},"t_ms":1796763106890}
+precompact: 44 messages in, 44 sent, ~121726 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.744671,"msgs_in":44,"msgs_sent":44,"summary_applied":false,"tokens":121726.03773584907},"t_ms":1796763106971}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLrgQekt2ZJQDsLsai","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLsZjt9keKQTDQVaS4","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1291.301488},"t_ms":1796763108263}
+precompact-metric {"m":{"event":"first_chunk","ms":1291.427603},"t_ms":1796763108263}
+precompact: 47 messages in, 47 sent, ~129155 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.7759499999999999,"msgs_in":47,"msgs_sent":47,"summary_applied":false,"tokens":129155.10647737356},"t_ms":1796763108329}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLxMxvBoy7Yq5HQEp6","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvLyBaUXvBLiDy5ysqP","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1239.63698},"t_ms":1796763109569}
+precompact-metric {"m":{"event":"first_chunk","ms":1239.766113},"t_ms":1796763109569}
+precompact: 50 messages in, 50 sent, ~136517 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.014072,"msgs_in":50,"msgs_sent":50,"summary_applied":false,"tokens":136516.68457851047},"t_ms":1796763109688}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvM4AUG96DMjVSPfLk3","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvM51KRxjsiB3HcUqXd","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1499.660743},"t_ms":1796763111187}
+precompact-metric {"m":{"event":"first_chunk","ms":1499.7926449999998},"t_ms":1796763111187}
+precompact: 53 messages in, 53 sent, ~143814 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.77147,"msgs_in":53,"msgs_sent":53,"summary_applied":false,"tokens":143814.43396436278},"t_ms":1796763111238}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvMApZkaDta6sZzZpdM","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvMBbCsNfJenFhLpDDn","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1240.255742},"t_ms":1796763112478}
+precompact-metric {"m":{"event":"first_chunk","ms":1240.377308},"t_ms":1796763112478}
+precompact: 56 messages in, 56 sent, ~151066 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.9533200000000001,"msgs_in":56,"msgs_sent":56,"summary_applied":false,"tokens":151066.21852519893},"t_ms":1796763112541}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvMGQAqY71JzudkpdzM","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvMHEXeveZkTTZKyxn1","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":2840.662157},"t_ms":1796763115381}
+precompact-metric {"m":{"event":"first_chunk","ms":2840.826735},"t_ms":1796763115381}
+precompact: 59 messages in, 59 sent, ~158427 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.047019,"msgs_in":59,"msgs_sent":59,"summary_applied":false,"tokens":158426.85969398107},"t_ms":1796763115453}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvMUqHKNeLh7XpeRmw2","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvMVfdwyj7aDUZy9qoU","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1616.817309},"t_ms":1796763117070}
+precompact-metric {"m":{"event":"first_chunk","ms":1617.1937509999998},"t_ms":1796763117070}
+precompact: 62 messages in, 62 sent, ~165736 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.9935289999999999,"msgs_in":62,"msgs_sent":62,"summary_applied":false,"tokens":165736.14571209278},"t_ms":1796763117106}
+precompact: compacting conversation in the background
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvMbshbT7EP7tCspMJ1","type":"error"}
+precompact: summary call returned no text: {"error":{"message":"output_config.effort requires a model that supports per-turn effort; this model does not","type":"invalid_request_error"},"request_id":"req_011ChpvMcknERL1CsTLzXvA2","type":"error"}
+precompact: summary failed: summary call returned no text twice
+precompact-metric {"m":{"event":"headers","ttfb_ms":1301.7056049999999},"t_ms":1796763118408}
+precompact-metric {"m":{"event":"first_chunk","ms":1301.8568},"t_ms":1796763118408}

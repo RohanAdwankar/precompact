@@ -3,7 +3,7 @@ import json, os, subprocess, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 MSG = lambda content, stop="end_turn": {"type": "message", "role": "assistant", "stop_reason": stop, "content": content}
-GOOD = MSG([{"type": "text", "text": "GOODSUMMARY"}])
+GOOD = MSG([{"type": "text", "text": "GOODSUMMARY " + "notes " * 100}])
 # each example is a function of the attempt number returning (status, headers, body bytes) or "drop" (close without a response) or "slow"
 RETRYABLE = {
     "429": lambda n: (429, {"retry-after": "0"}, json.dumps({"type": "error", "error": {"type": "rate_limit_error", "message": "slow down"}}).encode()),
@@ -11,6 +11,7 @@ RETRYABLE = {
     "500": lambda n: (500, {}, json.dumps({"type": "error", "error": {"type": "api_error", "message": "boom"}}).encode()),
     "502 html": lambda n: (502, {}, b"<html>bad gateway</html>"),
     "malformed json": lambda n: (200, {}, b'{"type": "message", "content": [{"type": "te'),
+    "one line instead of notes": lambda n: (200, {}, json.dumps(MSG([{"type": "text", "text": "I'll save detailed handover notes for continuing this work."}])).encode()),
     "empty content": lambda n: (200, {}, json.dumps(MSG([])).encode()),
     "thinking only": lambda n: (200, {}, json.dumps(MSG([{"type": "thinking", "thinking": ""}], "max_tokens")).encode()),
     "truncated text": lambda n: (200, {}, json.dumps(MSG([{"type": "text", "text": "PARTIAL"}], "max_tokens")).encode()),

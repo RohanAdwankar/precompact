@@ -13,7 +13,7 @@ class Up(BaseHTTPRequestHandler):
         if summarizing:
             summaries[0] += 1; time.sleep(0.4)
         else: sent.append(len(json.dumps(body)) / 4)
-        out = json.dumps({"type": "message", "role": "assistant", "stop_reason": "end_turn", "content": [{"type": "text", "text": "SUMMARY"}]}).encode()
+        out = json.dumps({"type": "message", "role": "assistant", "stop_reason": "end_turn", "content": [{"type": "text", "text": "SUMMARY " + "notes " * 100}]}).encode()
         self.send_response(200); self.send_header("content-length", str(len(out))); self.end_headers(); self.wfile.write(out)
 
 srv = ThreadingHTTPServer(("127.0.0.1", 18911), Up)

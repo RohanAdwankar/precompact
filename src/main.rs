@@ -10,6 +10,7 @@ use std::{collections::{hash_map::DefaultHasher, HashMap}, hash::{Hash, Hasher},
 /// summaries always come from the smallest model: cheap and fast, accepts thinking disabled, and does not depend on the session's model
 const SUMMARY_MODEL: &str = "claude-haiku-4-5";
 const SUMMARY_ATTEMPTS: u32 = 5;
+const MIN_SUMMARY_CHARS: usize = 400;
 const SUMMARY_MAX_TOKENS: u32 = 8192;
 const SUMMARY_CONTEXT: f64 = 170_000.0; // estimated tokens of prefix the summary model can take, with headroom under its 200k window
 const SUMMARY_PROMPT: &str = "Write the notes you would need to carry on this work exactly where it stands, as a handover to yourself. Include: the request in the user's words; what is done and what is left; the current state with exact values (positions, numbers, names, paths, inventories); what you learned about how things work (rules, limits, errors and what fixed them); what you tried that did not work; and the very next step. Be specific and keep exact numbers. Reply with the notes only.";
@@ -177,7 +178,7 @@ async fn summary_attempt(app: &App, headers: &HeaderMap, req: &Value) -> Result<
     }
     let text: String = v["content"].as_array().map(|c| c.iter().filter_map(|b| b["text"].as_str()).collect()).unwrap_or_default();
     let text = text.split_once("<summary>").and_then(|(_, t)| t.rsplit_once("</summary>")).map_or(text.as_str(), |(t, _)| t).trim().to_string();
-    if text.is_empty() { Err((true, "empty summary".into(), after)) } else { Ok(text) }
+    if text.len() < MIN_SUMMARY_CHARS { Err((true, format!("not a summary ({} chars)", text.len()), after)) } else { Ok(text) } // the small model sometimes answers a line like "I'll save the notes" instead of writing them
 }
 
 /// bounded retries with backoff for the failures that can pass (429, 5xx and 529 overloaded, transport errors and timeouts, empty or truncated replies); a request the API rejects is not retried
@@ -229,7 +230,8 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
         }
         eprintln!("precompact: compacting conversation in the background");
         let mut req = json!({"model": SUMMARY_MODEL, "max_tokens": SUMMARY_MAX_TOKENS, "system": body["system"], "thinking": {"type": "disabled"},
-            "tools": body["tools"], "tool_choice": {"type": "none"}, "messages": &msgs[..cut]});
+            "tools": body["tools"], "tool_choice": {"type": "none"},
+            "messages": msgs[..cut].iter().filter(|m| m["role"] != "system").collect::<Vec<_>>()}); // mid-conversation system messages carry per-turn controls (output_config.effort) that other models reject, and nothing a summary needs
         req["messages"].as_array_mut().unwrap().push(json!({"role": "user", "content": SUMMARY_PROMPT}));
         let text = summary_text(&app, &headers, &req).await?;
         Ok::<_, String>((cut, text))

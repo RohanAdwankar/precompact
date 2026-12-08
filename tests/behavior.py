@@ -16,7 +16,7 @@ class Up(BaseHTTPRequestHandler):
         empty = summarizing and state["empty_next"]
         if empty: state["empty_next"] = False
         # summary requests go to the small model with thinking disabled, or an upstream error comes back
-        out = json.dumps({"error": {"message": "wrong thinking value"}} if summarizing and (body.get("thinking") != {"type": "disabled"} or body["model"] != "claude-haiku-4-5") else {"type": "message", "role": "assistant", "stop_reason": "end_turn", "content": [] if empty else [{"type": "text", "text": "SUMMARY" if summarizing else "ok"}]}).encode()
+        out = json.dumps({"error": {"message": "wrong thinking value"}} if summarizing and (any(m["role"] == "system" or "output_config" in m for m in body["messages"]) or body.get("thinking") != {"type": "disabled"} or body["model"] != "claude-haiku-4-5") else {"type": "message", "role": "assistant", "stop_reason": "end_turn", "content": [] if empty else [{"type": "text", "text": "SUMMARY " + "notes " * 100 if summarizing else "ok"}]}).encode()
         self.send_response(200); self.send_header("content-length", str(len(out))); self.end_headers(); self.wfile.write(out)
 
 srv = ThreadingHTTPServer(("127.0.0.1", 18901), Up)
@@ -32,7 +32,7 @@ def call(msgs):
 def convo(n):
     msgs = []
     for i in range(n):
-        msgs += [{"role": "user", "content": f"q{i} " + "x" * 400}, {"role": "assistant", "content": f"a{i} " + "y" * 400}]
+        msgs += [{"role": "user", "content": f"q{i} " + "x" * 400}] + ([{"role": "system", "content": [{"type": "text", "text": "env"}], "output_config": {"effort": "medium"}}] if i % 4 == 1 else []) + [{"role": "assistant", "content": f"a{i} " + "y" * 400}]
     return msgs + [{"role": "user", "content": "latest"}]
 
 try:
