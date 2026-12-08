@@ -58,6 +58,12 @@ for i in range(TURNS):
     if result is None: break
 p.stdin.close(); time.sleep(2); p.terminate()
 if proxy: proxy.terminate()
-json.dump({"arm": arm, "run": run_id, "turns": turns, "compact_events": [(t, e) for t, e in events if e.get("type") == "system" and "compact" in str(e.get("subtype"))]}, open(f"{d}/run.json", "w"))
+reqs = []  # diagnostic: per api request, when it started streaming, when it ended and its token usage (cache hit or write)
+cur = None
+for t, e in events:
+    ev = e.get("event") or {}
+    if e.get("type") == "stream_event" and ev.get("type") == "message_start": cur = {"t_start": t, "usage": (ev.get("message") or {}).get("usage")}
+    if e.get("type") == "stream_event" and ev.get("type") == "message_stop" and cur: cur["t_stop"] = t; reqs.append(cur); cur = None
+json.dump({"arm": arm, "run": run_id, "turns": turns, "requests": reqs, "compact_events": [(t, e) for t, e in events if e.get("type") == "system" and "compact" in str(e.get("subtype"))]}, open(f"{d}/run.json", "w"))
 shutil.rmtree(work, ignore_errors=True)
 print(json.dumps({"arm": arm, "run": run_id, "session_s": round(sum(t["total_s"] or 0 for t in turns), 1), "turns": len(turns), "correct": sum(t["correct"] for t in turns)}))
