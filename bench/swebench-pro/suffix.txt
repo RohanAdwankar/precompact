@@ -1,0 +1,3 @@
+
+
+Work in this order and do not skip a step. First read every file you will touch and the code that calls it. Then implement the change. Then run the complete existing test suite of every package you touched and fix every regression you find. Then run that suite again and confirm it is clean. Finally review your whole diff file by file and fix anything wrong. Do not stop before all steps are done.

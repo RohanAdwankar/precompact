@@ -12,6 +12,9 @@ CC = os.environ.get("CC", f"{SCRATCH}/cc.tar")
 BIN = os.environ.get("PC_BIN", os.path.expanduser("~/precompact/target/release/precompact"))
 TRIGGER = os.environ.get("TRIGGER", "67000")  # claude code compacts natively at about 67k real tokens whatever the window setting
 WINDOW = os.environ.get("WINDOW", "50000")  # CLAUDE_CODE_AUTO_COMPACT_WINDOW for the native arm; at the default window haiku never compacted on a 76k-token run
+PCT = os.environ.get("PCT")  # CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: compact at this percent of the window instead (the window setting does not move the trigger below about 65k)
+SUFFIX = os.environ.get("SUFFIX")
+MODEL = os.environ.get("MODEL", "claude-haiku-4-5")
 TIMEOUT = int(os.environ.get("AGENT_TIMEOUT", "1800"))
 out, arms, reps, only = sys.argv[1], sys.argv[2].split(","), int(sys.argv[3]), sys.argv[4:]
 token = re.search(r"^CLAUDE_CODE_OAUTH_TOKEN=(.*)$", open(os.path.expanduser("~/.config/oxroute/env")).read(), re.M).group(1).strip("'\"")
@@ -29,15 +32,16 @@ def run(task, arm, rep):
     try:
         # glibc images get the prebuilt node + claude code tar; musl (alpine) images install the same claude code version with their own node
         sh("docker", "cp", CC, f"{cid}:/tmp/cc.tar"); sh("docker", "exec", cid, "sh", "-c", "mkdir -p /opt/cc && if [ -f /etc/alpine-release ]; then npm install -g @anthropic-ai/claude-code@2.1.337 --prefix /opt/cc; else tar -C /opt/cc -xf /tmp/cc.tar; fi; rm /tmp/cc.tar")
-        sh("docker", "cp", f"{tdir}/instruction.md", f"{cid}:/tmp/instruction.md")
-        env = {"CLAUDE_CODE_OAUTH_TOKEN": token, "ANTHROPIC_MODEL": "claude-haiku-4-5", "IS_SANDBOX": "1", "CLAUDE_CODE_AUTO_COMPACT_WINDOW": WINDOW, "ENABLE_TOOL_SEARCH": "true", "PATH": "/opt/cc/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"}
-        pre = ""
+        instr = open(f"{tdir}/instruction.md").read() + (open(f"{HERE}/{SUFFIX}").read() if SUFFIX else "")  # SUFFIX: extra process steps appended identically for both arms
+        open(f"{d}/instruction.md", "w").write(instr); sh("docker", "cp", f"{d}/instruction.md", f"{cid}:/tmp/instruction.md")
+        env = {"CLAUDE_CODE_OAUTH_TOKEN": token, "ANTHROPIC_MODEL": MODEL, "IS_SANDBOX": "1", "CLAUDE_CODE_AUTO_COMPACT_WINDOW": WINDOW, "ENABLE_TOOL_SEARCH": "true", "PATH": "/opt/cc/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"}
+        if PCT: env.pop("CLAUDE_CODE_AUTO_COMPACT_WINDOW"); env["CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"] = PCT
         if arm == "proxy":
             sh("docker", "cp", BIN, f"{cid}:/opt/precompact")
             sh("docker", "exec", "-d", "-e", f"PRECOMPACT_WINDOW={TRIGGER}", "-e", "PRECOMPACT_FRACTION=1", "-e", "PRECOMPACT_LISTEN=127.0.0.1:8899", cid, "sh", "-c", "/opt/precompact > /tmp/proxy.log 2>&1")
             env.update(ANTHROPIC_BASE_URL="http://127.0.0.1:8899", CLAUDE_CODE_AUTO_COMPACT_WINDOW="1000000"); time.sleep(1)
         ef = sum((["-e", f"{k}={v}"] for k, v in env.items()), [])
-        cmd = f'cd /app 2>/dev/null || cd /testbed; timeout {TIMEOUT} claude -p "$(cat /tmp/instruction.md)" --model claude-haiku-4-5 --dangerously-skip-permissions --output-format stream-json --verbose > /tmp/agent.jsonl 2> /tmp/agent.err'
+        cmd = f'cd /app 2>/dev/null || cd /testbed; timeout {TIMEOUT} claude -p "$(cat /tmp/instruction.md)" --model {MODEL} --dangerously-skip-permissions --output-format stream-json --verbose > /tmp/agent.jsonl 2> /tmp/agent.err'
         t0 = time.time(); p = sh("docker", "exec", *ef, cid, "bash", "-c", cmd); wall = time.time() - t0
         for f in ("agent.jsonl", "agent.err", "proxy.log"): sh("docker", "cp", f"{cid}:/tmp/{f}", f"{d}/{f}")
         sh("docker", "cp", f"{cid}:/root/.claude/projects", f"{d}/projects")
