@@ -1,10 +1,10 @@
 # programbench compaction probe
 
-claude code in each ProgramBench task image (see `run.py`), native compaction only. differences from the paper's setup: claude code instead of mini-SWE-agent, no network isolation (web tools disabled, prompt rule only), 2 hour timeout instead of 6, 2 cpus and 5 GB per container.
+claude code in each ProgramBench task image (see `run.py`), native compaction only. differences from the paper's setup: claude code instead of mini-SWE-agent, no network isolation (web tools disabled, prompt rule only), 2 cpus and 5 GB per container instead of 20 and 60.
 
 ## selection rule
 
-the goal is long runs, so the hardest tasks are used, not the easiest. rule (`select.py`, output in `tasks.json`, committed before these runs): tasks with `difficulty: hard` in ProgramBench's `task.yaml` (18 of 200), top 5 by number of hidden test cases, ties broken by task id: ariga/atlas, johnkerl/miller, ffmpeg/ffmpeg, hairyhenderson/gomplate, jesseduffield/lazygit. model claude-sonnet-5-5, native window 50000 (about 66k real tokens), 1,000 turn cap.
+the goal is long runs, so the hardest tasks are used, not the easiest. rule (`select.py`, output in `tasks.json`, committed before these runs): tasks with `difficulty: hard` in ProgramBench's `task.yaml` (18 of 200), top 5 by number of hidden test cases, ties broken by task id: ariga/atlas, johnkerl/miller, ffmpeg/ffmpeg, hairyhenderson/gomplate, jesseduffield/lazygit. model claude-sonnet-5-5, native window 50000 (about 66k real tokens), 1,000 turn cap, the paper's own 6 hour timeout.
 
 ## history, kept
 

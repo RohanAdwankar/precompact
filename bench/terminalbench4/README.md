@@ -8,7 +8,7 @@ the goal is long runs, so tasks are chosen by evidence of length, not by small r
 
 ## settings
 
-claude code through harbor 0.28.0, claude-sonnet-5-5, native compaction only, `CLAUDE_CODE_AUTO_COMPACT_WINDOW=50000` (native compacts at about 66k real tokens), 1,000 turn cap, agent timeout 2 hours (a quarter of the 8 hour task limit), no dollar cap (subscription token). run on mac-box (aarch64 docker host; images without an arm64 build run under emulation, which only affects wallclock).
+claude code through harbor 0.28.0, claude-sonnet-5-5, native compaction only, `CLAUDE_CODE_AUTO_COMPACT_WINDOW=50000` (native compacts at about 66k real tokens), 1,000 turn cap, each task's own agent timeout from task.toml (8 hours, multiplier 1.0), no dollar cap (subscription token). run on mac-box (aarch64 docker host; images without an arm64 build run under emulation, which only affects wallclock).
 
 ## history, kept
 

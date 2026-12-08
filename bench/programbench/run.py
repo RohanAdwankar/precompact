@@ -9,7 +9,7 @@ SCRATCH = os.path.expanduser("~/.local/share/oxroute/tmp")
 PB, CC = f"{SCRATCH}/pb", f"{SCRATCH}/swepro/cc.tar"
 BIN = os.environ.get("PC_BIN", os.path.expanduser("~/precompact/target/release/precompact"))
 MODEL, WINDOW, TRIGGER = os.environ.get("MODEL", "claude-haiku-4-5"), os.environ.get("WINDOW", "50000"), os.environ.get("TRIGGER", "67000")
-TIMEOUT, MAX_TURNS = int(os.environ.get("AGENT_TIMEOUT", "7200")), os.environ.get("MAX_TURNS", "1000")
+TIMEOUT, MAX_TURNS = int(os.environ.get("AGENT_TIMEOUT", "21600")), os.environ.get("MAX_TURNS", "1000")
 out, arms, reps, only = sys.argv[1], sys.argv[2].split(","), int(sys.argv[3]), sys.argv[4:]
 token = re.search(r"^CLAUDE_CODE_OAUTH_TOKEN=(.*)$", open(os.path.expanduser("~/.config/oxroute/env")).read(), re.M).group(1).strip("'\"")
 cfg = yaml.safe_load(open(f"{SCRATCH}/msa_programbench.yaml"))["agent"]  # mini-swe-agent's ProgramBench config, copied unchanged
