@@ -22,10 +22,10 @@ env = {"PATH": os.environ["PATH"], "HOME": os.environ["HOME"], "CLAUDE_CODE_OAUT
 proxy = None
 if arm == "proxy":
     port = str(9000 + random.randint(0, 900))
-    penv = dict(os.environ, PRECOMPACT_WINDOW="67000", PRECOMPACT_FRACTION="1", PRECOMPACT_LISTEN=f"127.0.0.1:{port}", PRECOMPACT_METRICS="1")
+    penv = dict(os.environ, PRECOMPACT_WINDOW=os.environ.get("PC_LIMIT", "67000"), PRECOMPACT_FRACTION="1", PRECOMPACT_LISTEN=f"127.0.0.1:{port}", PRECOMPACT_METRICS="1")
     proxy = subprocess.Popen([BIN], env=penv, stderr=open(f"{d}/proxy.log", "w"), stdout=subprocess.DEVNULL)
     time.sleep(1)
-    env.update(ANTHROPIC_BASE_URL=f"http://127.0.0.1:{port}", CLAUDE_CODE_AUTO_COMPACT_WINDOW="1000000")
+    env.update(ANTHROPIC_BASE_URL=f"http://127.0.0.1:{port}", CLAUDE_CODE_AUTO_COMPACT_WINDOW=os.environ.get("PC_CLIENT_WINDOW", "1000000"))
 else:
     env["CLAUDE_CODE_AUTO_COMPACT_WINDOW"] = "50000"
 cmd = ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--model", "claude-haiku-4-5", "--dangerously-skip-permissions"]
