@@ -1,0 +1,186 @@
+precompact: listening on 127.0.0.1:9201, run claude with ANTHROPIC_BASE_URL=http://127.0.0.1:9201
+precompact-metric {"m":{"event":"headers","ttfb_ms":163.373916},"t_ms":1796730697850}
+precompact: 1 messages in, 1 sent, ~30684 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.525065,"msgs_in":1,"msgs_sent":1,"summary_applied":false,"tokens":30684.25},"t_ms":1796730697885}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1180.003799},"t_ms":1796730699065}
+precompact-metric {"m":{"event":"first_chunk","ms":1180.179152},"t_ms":1796730699065}
+precompact: 3 messages in, 3 sent, ~44540 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.5612240000000001,"msgs_in":3,"msgs_sent":3,"summary_applied":false,"tokens":44539.74706078852},"t_ms":1796730703840}
+precompact: summary failed: nothing to compact
+precompact-metric {"m":{"event":"headers","ttfb_ms":1132.6121970000002},"t_ms":1796730704973}
+precompact-metric {"m":{"event":"first_chunk","ms":1132.883624},"t_ms":1796730704973}
+precompact: 5 messages in, 5 sent, ~57085 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.583087,"msgs_in":5,"msgs_sent":5,"summary_applied":false,"tokens":57085.44770586035},"t_ms":1796730705445}
+precompact: compacting conversation in the background
+precompact-metric {"m":{"event":"headers","ttfb_ms":1213.458903},"t_ms":1796730706659}
+precompact-metric {"m":{"event":"first_chunk","ms":1213.631057},"t_ms":1796730706659}
+precompact: 7 messages in, 7 sent, ~69823 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.6073679999999999,"msgs_in":7,"msgs_sent":7,"summary_applied":false,"tokens":69822.69476905954},"t_ms":1796730707212}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1368.014878},"t_ms":1796730708580}
+precompact-metric {"m":{"event":"first_chunk","ms":1368.07051},"t_ms":1796730708580}
+precompact: 9 messages in, 9 sent, ~82530 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.829585,"msgs_in":9,"msgs_sent":9,"summary_applied":false,"tokens":82529.70207146637},"t_ms":1796730709171}
+precompact: compacted conversation in 4.0s, replaces first 3 messages
+precompact-metric {"m":{"event":"headers","ttfb_ms":1655.786932},"t_ms":1796730710827}
+precompact-metric {"m":{"event":"first_chunk","ms":1655.927076},"t_ms":1796730710827}
+precompact: 11 messages in, 9 sent, ~64580 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.764424,"msgs_in":11,"msgs_sent":9,"summary_applied":true,"tokens":64580.05895818448},"t_ms":1796730711335}
+precompact: compacting conversation in the background
+precompact-metric {"m":{"event":"headers","ttfb_ms":1481.612468},"t_ms":1796730712817}
+precompact-metric {"m":{"event":"first_chunk","ms":1481.7075049999999},"t_ms":1796730712817}
+precompact: 13 messages in, 11 sent, ~76006 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.677723,"msgs_in":13,"msgs_sent":11,"summary_applied":true,"tokens":76005.82179905854},"t_ms":1796730713341}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1111.9520300000001},"t_ms":1796730714453}
+precompact-metric {"m":{"event":"first_chunk","ms":1112.093745},"t_ms":1796730714453}
+precompact: 15 messages in, 13 sent, ~88651 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.780882,"msgs_in":15,"msgs_sent":13,"summary_applied":true,"tokens":88651.3685988581},"t_ms":1796730714998}
+precompact: compacted conversation in 4.7s, replaces first 9 messages
+precompact-metric {"m":{"event":"headers","ttfb_ms":1490.019814},"t_ms":1796730716488}
+precompact-metric {"m":{"event":"first_chunk","ms":1490.2771619999999},"t_ms":1796730716489}
+precompact: 17 messages in, 9 sent, ~71620 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.742224,"msgs_in":17,"msgs_sent":9,"summary_applied":true,"tokens":71620.02318983109},"t_ms":1796730716953}
+precompact: compacting conversation in the background
+precompact-metric {"m":{"event":"headers","ttfb_ms":1805.508163},"t_ms":1796730718759}
+precompact-metric {"m":{"event":"first_chunk","ms":1805.753838},"t_ms":1796730718759}
+precompact: 19 messages in, 11 sent, ~76180 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.810476,"msgs_in":19,"msgs_sent":11,"summary_applied":true,"tokens":76179.90394924724},"t_ms":1796730719315}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1111.572339},"t_ms":1796730720427}
+precompact-metric {"m":{"event":"first_chunk","ms":1111.795775},"t_ms":1796730720427}
+precompact: 21 messages in, 13 sent, ~88897 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.834489,"msgs_in":21,"msgs_sent":13,"summary_applied":true,"tokens":88897.17246088696},"t_ms":1796730721078}
+precompact: compacted conversation in 4.4s, replaces first 15 messages
+precompact-metric {"m":{"event":"headers","ttfb_ms":1136.3720289999999},"t_ms":1796730722214}
+precompact-metric {"m":{"event":"first_chunk","ms":1136.877671},"t_ms":1796730722215}
+precompact: 23 messages in, 9 sent, ~71833 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.894784,"msgs_in":23,"msgs_sent":9,"summary_applied":true,"tokens":71832.96247365067},"t_ms":1796730722785}
+precompact: compacting conversation in the background
+precompact-metric {"m":{"event":"headers","ttfb_ms":1587.5772690000001},"t_ms":1796730724373}
+precompact-metric {"m":{"event":"first_chunk","ms":1587.880868},"t_ms":1796730724373}
+precompact: 25 messages in, 11 sent, ~76240 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.169338,"msgs_in":25,"msgs_sent":11,"summary_applied":true,"tokens":76240.09000280558},"t_ms":1796730724895}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1388.185594},"t_ms":1796730726283}
+precompact-metric {"m":{"event":"first_chunk","ms":1388.450239},"t_ms":1796730726283}
+precompact: 27 messages in, 13 sent, ~88735 tokens
+precompact-metric {"m":{"event":"request","held_ms":0.948885,"msgs_in":27,"msgs_sent":13,"summary_applied":true,"tokens":88735.3927619382},"t_ms":1796730726856}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1202.623213},"t_ms":1796730728059}
+precompact-metric {"m":{"event":"first_chunk","ms":1202.9483830000001},"t_ms":1796730728059}
+precompact: compacted conversation in 5.7s, replaces first 21 messages
+precompact: 29 messages in, 9 sent, ~71616 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.181522,"msgs_in":29,"msgs_sent":9,"summary_applied":true,"tokens":71616.01817042299},"t_ms":1796730728611}
+precompact: compacting conversation in the background
+precompact-metric {"m":{"event":"headers","ttfb_ms":1389.473272},"t_ms":1796730730001}
+precompact-metric {"m":{"event":"first_chunk","ms":1389.753913},"t_ms":1796730730001}
+precompact: 31 messages in, 11 sent, ~76209 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.081261,"msgs_in":31,"msgs_sent":11,"summary_applied":true,"tokens":76209.10791672656},"t_ms":1796730730469}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1149.976432},"t_ms":1796730731619}
+precompact-metric {"m":{"event":"first_chunk","ms":1150.14467},"t_ms":1796730731619}
+precompact: 33 messages in, 13 sent, ~88723 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.220157,"msgs_in":33,"msgs_sent":13,"summary_applied":true,"tokens":88723.41939402602},"t_ms":1796730732222}
+precompact: compacted conversation in 5.4s, replaces first 27 messages
+precompact-metric {"m":{"event":"headers","ttfb_ms":1959.095284},"t_ms":1796730734181}
+precompact-metric {"m":{"event":"first_chunk","ms":1959.738616},"t_ms":1796730734182}
+precompact: 35 messages in, 9 sent, ~71761 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.1796840000000002,"msgs_in":35,"msgs_sent":9,"summary_applied":true,"tokens":71761.1411394175},"t_ms":1796730734781}
+precompact: compacting conversation in the background
+precompact-metric {"m":{"event":"headers","ttfb_ms":1460.988636},"t_ms":1796730736242}
+precompact-metric {"m":{"event":"first_chunk","ms":1461.4471},"t_ms":1796730736242}
+precompact: 37 messages in, 11 sent, ~76195 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.369724,"msgs_in":37,"msgs_sent":11,"summary_applied":true,"tokens":76195.4038897812},"t_ms":1796730736686}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1111.085884},"t_ms":1796730737797}
+precompact-metric {"m":{"event":"first_chunk","ms":1111.319016},"t_ms":1796730737798}
+precompact: 39 messages in, 13 sent, ~88664 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.113302,"msgs_in":39,"msgs_sent":13,"summary_applied":true,"tokens":88663.5526340393},"t_ms":1796730738348}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1802.033757},"t_ms":1796730740150}
+precompact-metric {"m":{"event":"first_chunk","ms":1802.2791759999998},"t_ms":1796730740151}
+precompact: compacted conversation in 5.6s, replaces first 33 messages
+precompact: 41 messages in, 9 sent, ~71879 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.307753,"msgs_in":41,"msgs_sent":9,"summary_applied":true,"tokens":71879.24589375065},"t_ms":1796730740714}
+precompact: compacting conversation in the background
+precompact-metric {"m":{"event":"headers","ttfb_ms":1466.2957139999999},"t_ms":1796730742180}
+precompact-metric {"m":{"event":"first_chunk","ms":1466.607424},"t_ms":1796730742180}
+precompact: 43 messages in, 11 sent, ~76181 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.818409,"msgs_in":43,"msgs_sent":11,"summary_applied":true,"tokens":76181.309766873},"t_ms":1796730742674}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1134.330372},"t_ms":1796730743808}
+precompact-metric {"m":{"event":"first_chunk","ms":1134.678789},"t_ms":1796730743809}
+precompact: 45 messages in, 13 sent, ~88779 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.397033,"msgs_in":45,"msgs_sent":13,"summary_applied":true,"tokens":88779.44726985139},"t_ms":1796730744277}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1576.6304440000001},"t_ms":1796730745854}
+precompact-metric {"m":{"event":"first_chunk","ms":1576.993498},"t_ms":1796730745854}
+precompact: 47 messages in, 15 sent, ~101319 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.276891,"msgs_in":47,"msgs_sent":15,"summary_applied":true,"tokens":101319.17767533106},"t_ms":1796730746336}
+precompact: compacted conversation in 5.8s, replaces first 39 messages
+precompact-metric {"m":{"event":"headers","ttfb_ms":1528.354002},"t_ms":1796730747864}
+precompact-metric {"m":{"event":"first_chunk","ms":1528.63921},"t_ms":1796730747865}
+precompact: 49 messages in, 11 sent, ~83602 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.545109,"msgs_in":49,"msgs_sent":11,"summary_applied":true,"tokens":83601.99702731679},"t_ms":1796730748339}
+precompact: compacting conversation in the background
+precompact-metric {"m":{"event":"headers","ttfb_ms":2062.912113},"t_ms":1796730750402}
+precompact-metric {"m":{"event":"first_chunk","ms":2063.036623},"t_ms":1796730750403}
+precompact: 51 messages in, 13 sent, ~88858 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.641005,"msgs_in":51,"msgs_sent":13,"summary_applied":true,"tokens":88858.33627030383},"t_ms":1796730750858}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1407.637477},"t_ms":1796730752266}
+precompact-metric {"m":{"event":"first_chunk","ms":1407.9311460000001},"t_ms":1796730752266}
+precompact: 53 messages in, 15 sent, ~101211 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.4140890000000002,"msgs_in":53,"msgs_sent":15,"summary_applied":true,"tokens":101211.07022156384},"t_ms":1796730752765}
+precompact: compacted conversation in 5.8s, replaces first 47 messages
+precompact-metric {"m":{"event":"headers","ttfb_ms":1620.8904610000002},"t_ms":1796730754385}
+precompact-metric {"m":{"event":"first_chunk","ms":1621.185316},"t_ms":1796730754386}
+precompact: 55 messages in, 9 sent, ~73345 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.791271,"msgs_in":55,"msgs_sent":9,"summary_applied":true,"tokens":73345.26232769583},"t_ms":1796730754929}
+precompact: compacting conversation in the background
+precompact-metric {"m":{"event":"headers","ttfb_ms":2342.64648},"t_ms":1796730757272}
+precompact-metric {"m":{"event":"first_chunk","ms":2342.769735},"t_ms":1796730757272}
+precompact: 57 messages in, 11 sent, ~76029 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.608861,"msgs_in":57,"msgs_sent":11,"summary_applied":true,"tokens":76028.60806728996},"t_ms":1796730757785}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1114.893438},"t_ms":1796730758900}
+precompact-metric {"m":{"event":"first_chunk","ms":1115.046373},"t_ms":1796730758900}
+precompact: 59 messages in, 13 sent, ~88612 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.733565,"msgs_in":59,"msgs_sent":13,"summary_applied":true,"tokens":88611.86553456559},"t_ms":1796730759405}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1122.045786},"t_ms":1796730760527}
+precompact-metric {"m":{"event":"first_chunk","ms":1122.1955990000001},"t_ms":1796730760527}
+precompact: 61 messages in, 15 sent, ~101251 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.763546,"msgs_in":61,"msgs_sent":15,"summary_applied":true,"tokens":101251.01326953215},"t_ms":1796730761004}
+precompact: compacted conversation in 6.2s, replaces first 53 messages
+precompact-metric {"m":{"event":"headers","ttfb_ms":1585.749318},"t_ms":1796730762590}
+precompact-metric {"m":{"event":"first_chunk","ms":1586.341923},"t_ms":1796730762591}
+precompact: 63 messages in, 11 sent, ~83529 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.800103,"msgs_in":63,"msgs_sent":11,"summary_applied":true,"tokens":83529.046369843},"t_ms":1796730763066}
+precompact: compacting conversation in the background
+precompact-metric {"m":{"event":"headers","ttfb_ms":1563.427292},"t_ms":1796730764630}
+precompact-metric {"m":{"event":"first_chunk","ms":1563.5646219999999},"t_ms":1796730764630}
+precompact: 65 messages in, 13 sent, ~88953 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.8362809999999998,"msgs_in":65,"msgs_sent":13,"summary_applied":true,"tokens":88953.33417825693},"t_ms":1796730765075}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1145.1484220000002},"t_ms":1796730766221}
+precompact-metric {"m":{"event":"first_chunk","ms":1145.325681},"t_ms":1796730766221}
+precompact: 67 messages in, 15 sent, ~101348 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.693983,"msgs_in":67,"msgs_sent":15,"summary_applied":true,"tokens":101347.83803965956},"t_ms":1796730766834}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1311.9621750000001},"t_ms":1796730768146}
+precompact-metric {"m":{"event":"first_chunk","ms":1312.128932},"t_ms":1796730768146}
+precompact: 69 messages in, 17 sent, ~113767 tokens
+precompact-metric {"m":{"event":"request","held_ms":2.060092,"msgs_in":69,"msgs_sent":17,"summary_applied":true,"tokens":113767.49189275327},"t_ms":1796730768637}
+precompact: compacted conversation in 6.7s, replaces first 61 messages
+precompact-metric {"m":{"event":"headers","ttfb_ms":1519.916502},"t_ms":1796730770157}
+precompact-metric {"m":{"event":"first_chunk","ms":1520.105486},"t_ms":1796730770157}
+precompact: 71 messages in, 11 sent, ~85115 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.8775899999999999,"msgs_in":71,"msgs_sent":11,"summary_applied":true,"tokens":85114.85941606016},"t_ms":1796730770707}
+precompact: summary failed: nothing to compact
+precompact-metric {"m":{"event":"headers","ttfb_ms":2887.56498},"t_ms":1796730773595}
+precompact-metric {"m":{"event":"first_chunk","ms":2888.132396},"t_ms":1796730773595}
+precompact: 73 messages in, 13 sent, ~88830 tokens
+precompact-metric {"m":{"event":"request","held_ms":2.0408850000000003,"msgs_in":73,"msgs_sent":13,"summary_applied":true,"tokens":88829.64935164919},"t_ms":1796730774121}
+precompact: compacting conversation in the background
+precompact-metric {"m":{"event":"headers","ttfb_ms":1147.505733},"t_ms":1796730775268}
+precompact-metric {"m":{"event":"first_chunk","ms":1147.675706},"t_ms":1796730775269}
+precompact: 75 messages in, 15 sent, ~101277 tokens
+precompact-metric {"m":{"event":"request","held_ms":1.961707,"msgs_in":75,"msgs_sent":15,"summary_applied":true,"tokens":101277.1924897382},"t_ms":1796730775781}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1214.693075},"t_ms":1796730776996}
+precompact-metric {"m":{"event":"first_chunk","ms":1215.135441},"t_ms":1796730776996}
+precompact: 77 messages in, 17 sent, ~113692 tokens
+precompact-metric {"m":{"event":"request","held_ms":2.003617,"msgs_in":77,"msgs_sent":17,"summary_applied":true,"tokens":113691.7908554703},"t_ms":1796730777534}
+precompact-metric {"m":{"event":"headers","ttfb_ms":1927.333639},"t_ms":1796730779462}
+precompact-metric {"m":{"event":"first_chunk","ms":1927.69108},"t_ms":1796730779462}
+precompact: 79 messages in, 19 sent, ~126042 tokens
+precompact-metric {"m":{"event":"request","held_ms":2.2833609999999998,"msgs_in":79,"msgs_sent":19,"summary_applied":true,"tokens":126041.7535259106},"t_ms":1796730779899}
+precompact: compacted conversation in 6.6s, replaces first 71 messages
+precompact-metric {"m":{"event":"headers","ttfb_ms":1561.6650590000002},"t_ms":1796730781461}
+precompact-metric {"m":{"event":"first_chunk","ms":1562.06955},"t_ms":1796730781461}
