@@ -41,8 +41,8 @@ def run_case(port, fault, fail_attempts):
                 self.send_response(status); [self.send_header(k, v) for k, v in hdrs.items()]; self.send_header("content-length", str(len(out))); self.end_headers(); self.wfile.write(out)
             except OSError: pass
     srv = ThreadingHTTPServer(("127.0.0.1", port), Up); threading.Thread(target=srv.serve_forever, daemon=True).start()
-    env = {**os.environ, "PRECOMPACT_UPSTREAM": f"http://127.0.0.1:{port}", "PRECOMPACT_LISTEN": f"127.0.0.1:{port + 1}", "PRECOMPACT_WINDOW": "4000", "PRECOMPACT_SUMMARY_BACKOFF": "0.05", "PRECOMPACT_SUMMARY_TIMEOUT": "1", "PRECOMPACT_SUMMARY_COOLDOWN": "3600"}
-    proxy = subprocess.Popen(["target/release/precompact"], env=env, stderr=subprocess.DEVNULL); time.sleep(0.5)
+    env = {**os.environ, "PRECOMPACT_UPSTREAM": f"http://127.0.0.1:{port}", "PRECOMPACT_LISTEN": f"127.0.0.1:{port + 1}", "PRECOMPACT_WINDOW": "4000", "PRECOMPACT_SUMMARY_BACKOFF": "0.05", "PRECOMPACT_SUMMARY_TIMEOUT": "1", "PRECOMPACT_SUMMARY_COOLDOWN": "3600", "PRECOMPACT_METRICS": "1"}
+    log = open(f"/tmp/faults-{port}.log", "w"); proxy = subprocess.Popen(["target/release/precompact"], env=env, stderr=log); time.sleep(0.5)
     try:
         def call(msgs):
             urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port + 1}/v1/messages", json.dumps({"model": "m", "system": "s", "tools": [], "messages": msgs}).encode(), {"content-type": "application/json"})).read()
@@ -53,21 +53,23 @@ def run_case(port, fault, fail_attempts):
             time.sleep(0.05)
         time.sleep(12 if fail_attempts else 2)  # let every attempt and backoff finish
         call(msgs)
-        return attempts, json.dumps(sent[-1]), len(sent[-1]) == len(msgs)
+        time.sleep(0.2); margins = [json.loads(l.split("precompact-metric ", 1)[1])["m"] for l in open(f"/tmp/faults-{port}.log") if '"event":"margin"' in l]
+        return attempts, json.dumps(sent[-1]), len(sent[-1]) == len(msgs), margins
     finally:
         proxy.kill(); srv.shutdown()
 
 port = 18950
 for name, fault in RETRYABLE.items():
     port += 4
-    attempts, last, unchanged = run_case(port, fault, 2)  # passes after two failures
+    attempts, last, unchanged, _ = run_case(port, fault, 2)  # passes after two failures
     assert attempts[:3] == [1, 2, 3] and "GOODSUMMARY" in last, f"{name}: a passing fault was not retried to a good summary: {len(attempts)} attempts"
     port += 4
-    attempts, last, unchanged = run_case(port, fault, 99)  # never passes
+    attempts, last, unchanged, margins = run_case(port, fault, 99)  # never passes
     assert 1 < len(attempts) <= 5, f"{name}: retries not bounded: {len(attempts)} attempts"
     assert "GOODSUMMARY" not in last and "PARTIAL" not in last and unchanged, f"{name}: a bad summary was applied or the session changed"
+    assert any(m["why"] == "failed" for m in margins) and all(0 <= m["value"] <= 3 for m in margins), f"{name}: a failed summary did not widen the margin within its bounds: {margins}"
 for name, fault in REJECTED.items():
     port += 4
-    attempts, last, unchanged = run_case(port, fault, 99)
+    attempts, last, unchanged, _ = run_case(port, fault, 99)
     assert len(attempts) == 1 and unchanged and "GOODSUMMARY" not in last, f"{name}: a rejected request was retried or the session changed"
 print("ok")

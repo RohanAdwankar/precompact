@@ -10,6 +10,10 @@ use std::{collections::{hash_map::DefaultHasher, HashMap}, hash::{Hash, Hasher},
 /// summaries always come from the smallest model: cheap and fast, accepts thinking disabled, and does not depend on the session's model
 const SUMMARY_MODEL: &str = "claude-haiku-4-5";
 const SUMMARY_ATTEMPTS: u32 = 5;
+const MARGIN_UP: f64 = 0.5; // a late or failed summary widens the session's margin by this, up to MARGIN_MAX
+const MARGIN_DOWN: f64 = 0.25; // a summary that landed with more than SLACK of the limit to spare narrows it, down to 0
+const MARGIN_MAX: f64 = 3.0;
+const SLACK: f64 = 0.3;
 const MIN_SUMMARY_CHARS: usize = 400;
 const SUMMARY_MAX_TOKENS: u32 = 8192;
 const SUMMARY_CONTEXT: f64 = 170_000.0; // estimated tokens of prefix the summary model can take, with headroom under its 200k window
@@ -30,6 +34,8 @@ struct Session {
     summary_secs: f64,
     summary_last: f64,
     retry_at: Option<Instant>, // after a failed summary, no new one until then
+    margin: f64,   // this session's extra lead on the predicted landing time, adapted from outcomes
+    over: bool,    // the last request was above the limit
 }
 
 struct App {
@@ -43,7 +49,9 @@ struct App {
     summary_cooldown: f64,
     start_floor: f64, // no summary starts below this fraction of the limit
     predict: bool,    // false: start at the floor alone (the fixed-fraction rule)
-    margin: f64,      // extra lead on the predicted landing time
+    margin: f64,      // starting value of every session's margin
+    adapt: bool,      // widen the margin after a late or failed summary, narrow it after one that landed with large slack
+    summary_guess: f64, // seconds a first summary is assumed to take
     sessions: Mutex<HashMap<u64, Session>>,
 }
 
@@ -212,11 +220,18 @@ fn tool_pairs_intact(msgs: &[Value], cut: usize) -> bool {
     ids(head, "tool_use").iter().all(|u| head_results.contains(u)) && ids(tail, "tool_result").iter().all(|r| tail_uses.contains(r)) && head.last().map_or(false, |m| m["role"] == "user")
 }
 
+fn adapt(app: &App, s: &mut Session, up: bool, why: &str) {
+    if !app.adapt { return; }
+    s.margin = if up { (s.margin + MARGIN_UP).min(MARGIN_MAX) } else { (s.margin - MARGIN_DOWN).max(0.0) };
+    metric(app, json!({"event": "margin", "value": s.margin, "why": why}));
+}
+
 async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header::HeaderMap, body: Value, orig: Vec<Value>) {
     let started = Instant::now();
     let msgs = body["messages"].as_array().unwrap().clone();
     let had_summary = app.sessions.lock().unwrap()[&key].summary.is_some();
     let keep = app.limit * app.keep / ratio;
+    let requested = std::sync::atomic::AtomicBool::new(false); // a summary request was actually made (not skipped before sending)
     let result = async {
         let cut = cut_point(&msgs, keep).ok_or("nothing to compact")?;
         if msgs[..cut].iter().map(tokens).sum::<f64>() * ratio < app.limit * 0.1 {
@@ -233,6 +248,7 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
             "tools": body["tools"], "tool_choice": {"type": "none"},
             "messages": msgs[..cut].iter().filter(|m| m["role"] != "system").collect::<Vec<_>>()}); // mid-conversation system messages carry per-turn controls (output_config.effort) that other models reject, and nothing a summary needs
         req["messages"].as_array_mut().unwrap().push(json!({"role": "user", "content": SUMMARY_PROMPT}));
+        requested.store(true, std::sync::atomic::Ordering::Relaxed);
         let text = summary_text(&app, &headers, &req).await?;
         Ok::<_, String>((cut, text))
     }.await;
@@ -246,12 +262,14 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
             s.prefix_hash = hash_json(&orig[..new_k]);
             s.sizes = orig[..new_k].iter().map(|m| (hash_json(std::slice::from_ref(m)), m.to_string().len())).collect();
             s.summary = Some(text);
+            if 1.0 - s.tokens / app.limit > SLACK { adapt(&app, s, false, "slack"); }
             s.summary_last = started.elapsed().as_secs_f64();
             s.summary_secs = 0.5 * s.summary_secs + 0.5 * s.summary_last;
             eprintln!("precompact: compacted conversation in {:.1}s, replaces first {new_k} messages", started.elapsed().as_secs_f64());
         }
         Err(e) => {
             s.retry_at = Some(Instant::now() + Duration::from_secs_f64(app.summary_cooldown));
+            if requested.load(std::sync::atomic::Ordering::Relaxed) { adapt(&app, s, true, "failed"); }
             metric(&app, json!({"event": "summary_failed", "reason": e}));
             eprintln!("precompact: summary failed: {e}");
         }
@@ -271,7 +289,7 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 let key = k;
                 let mut sessions = app.sessions.lock().unwrap();
                 let s = sessions.entry(key).or_insert(Session { orig_k: 0, prefix_hash: 0, sizes: vec![], summary: None, pending: false,
-                    tokens: 0.0, at: Instant::now(), rate: 0.0, rate_now: 0.0, gap: 1.0, ratio: 1.0, summary_secs: 60.0, summary_last: 0.0, retry_at: None });
+                    tokens: 0.0, at: Instant::now(), rate: 0.0, rate_now: 0.0, gap: 1.0, ratio: 1.0, summary_secs: app.summary_guess, summary_last: 0.0, retry_at: None, margin: app.margin, over: false });
                 if s.summary.is_some() && (orig.len() < s.orig_k || hash_json(&orig[..s.orig_k]) != s.prefix_hash) {
                     let at = (0..s.orig_k.min(orig.len())).find(|&i| hash_json(std::slice::from_ref(&orig[i])) != s.sizes[i].0);
                     metric(&app, json!({"event": "summary_dropped", "orig_len": orig.len(), "orig_k": s.orig_k, "first_mismatch": at, "role": at.map(|i| orig[i]["role"].clone()), "old_len": at.map(|i| s.sizes[i].1), "new_len": at.map(|i| orig[i].to_string().len())}));
@@ -287,6 +305,8 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 v["messages"] = Value::Array(eff);
                 raw = tokens(&v);
                 let t = raw * s.ratio;
+                if t > app.limit && !s.over { adapt(&app, s, true, "late"); }
+                s.over = t > app.limit;
                 let dt = s.at.elapsed().as_secs_f64().max(1.0);
                 s.gap = 0.5 * s.gap + 0.5 * dt;
                 if s.tokens > 0.0 && t > s.tokens {
@@ -298,7 +318,7 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 eprintln!("precompact: {} messages in, {} sent, ~{t:.0} tokens", orig.len(), v["messages"].as_array().unwrap().len());
                 // a summary started now lands rate * (summary time + one request interval) tokens later and must land before the limit;
                 // the larger of the smoothed and the latest observation is used for the rate and for the summary time, so a burst or a slow summary moves the start earlier
-                if !s.pending && s.retry_at.map_or(true, |at| Instant::now() >= at) && t >= app.limit * app.start_floor && (!app.predict || t + s.rate.max(s.rate_now) * (s.summary_secs.max(s.summary_last) + 2.0 * s.gap) * (1.0 + app.margin) >= app.limit) {
+                if !s.pending && s.retry_at.map_or(true, |at| Instant::now() >= at) && t >= app.limit * app.start_floor && (!app.predict || t + s.rate.max(s.rate_now) * (s.summary_secs.max(s.summary_last) + 2.0 * s.gap) * (1.0 + s.margin) >= app.limit) {
                     s.pending = true;
                     tokio::spawn(summarize(app.clone(), key, s.ratio, forward_headers(&headers), v.clone(), orig));
                 }
@@ -352,6 +372,8 @@ async fn main() {
         start_floor: env_f64("PRECOMPACT_START_FLOOR", 0.5),
         predict: env_f64("PRECOMPACT_PREDICT", 1.0) != 0.0,
         margin: env_f64("PRECOMPACT_MARGIN", 0.0),
+        adapt: env_f64("PRECOMPACT_ADAPT", 1.0) != 0.0,
+        summary_guess: env_f64("PRECOMPACT_SUMMARY_GUESS", 60.0),
         sessions: Mutex::new(HashMap::new()),
     });
     let addr = std::env::var("PRECOMPACT_LISTEN").unwrap_or("127.0.0.1:8899".into());
