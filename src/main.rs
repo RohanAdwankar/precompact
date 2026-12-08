@@ -153,7 +153,7 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
             return Err("prefix too small to be worth a summary".into());
         }
         eprintln!("precompact: compacting conversation in the background");
-        let mut req = json!({"model": body["model"], "max_tokens": 4096, "system": body["system"], "thinking": {"type": "disabled"},
+        let mut req = json!({"model": body["model"], "max_tokens": 4096, "system": body["system"],
             "tools": body["tools"], "tool_choice": {"type": "none"}, "messages": &msgs[..cut]});
         req["messages"].as_array_mut().unwrap().push(json!({"role": "user", "content": SUMMARY_PROMPT}));
         let mut text = None;
