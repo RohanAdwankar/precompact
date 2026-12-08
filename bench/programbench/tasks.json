@@ -1,12 +1,12 @@
 {
- "seed": 20261208,
- "source": "ProgramBench easy tasks with tests",
+ "rule": "difficulty hard, top 5 by hidden test case count, ties by task id",
+ "source": "ProgramBench",
  "commit": "895f65916bc5ba34a915d36da321fde0301125ad",
  "tasks": [
-  "psampaz__go-mod-outdated.bb79367",
-  "cmatsuoka__figlet.202a0a8",
-  "sheepla__pingu.926d475",
-  "anordal__shellharden.6a6ffd4",
-  "rbakbashev__elfcat.52f8cc7"
+  "ariga__atlas.6d81150",
+  "johnkerl__miller.8d85b46",
+  "ffmpeg__ffmpeg.360a402",
+  "hairyhenderson__gomplate.05eb3aa",
+  "jesseduffield__lazygit.1d0db51"
  ]
 }
