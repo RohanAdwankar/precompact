@@ -1,18 +1,33 @@
 """Collect every Terminal-Bench 4.0 run under a harbor tb4 directory as JSON. usage (on the box that ran them): python3 collect.py TB4_DIR > runs.json
-job names: hard-<task>-a<n> (native pass 1), pc-<task>-a<n> (precompact pass 1), rep-<task>-<native|pc>-r<k>-a<n> (pass 2 repeats).
+job names: hard-<task>-a<n> (native pass 1), pc-<task>-a<n> (precompact pass 1), rep-<task>-<native|pc>-r<k>-a<n> (pass 2 repeats), v4-<task>-<native|pc>-r<k>-a<n> (pass 3, precompact v4).
 a run whose trial has no finished agent phase is reported as running (partial) with elapsed time, never as zero."""
-import datetime as D, glob, json, os, re, sys
+import collections, datetime as D, glob, json, os, re, sys
 root = sys.argv[1]
 now = D.datetime.now(D.timezone.utc)
 ts = lambda s: D.datetime.fromisoformat(s.replace("Z", "+00:00")) if s.endswith("Z") or "+" in s else D.datetime.fromisoformat(s).replace(tzinfo=D.timezone.utc)
 runs = []
-for out in ("out-hard", "out-pc", "out-rep"):
+def reason(line):
+    """why one summary call failed, from the proxy log line: an api error, a reply with thinking blocks and no text (with its stop_reason), or a refusal to summarize"""
+    i = line.find("{")
+    if i < 0: return "nothing to compact" if "nothing to compact" in line or "too small" in line else line.strip()[:60]
+    try: d = json.loads(line[i:])
+    except Exception: return "unparsed"
+    if d.get("type") == "error": return "api error: " + d["error"]["message"][:70]
+    kinds = {b["type"] for b in d.get("content", [])}
+    return f"{'thinking-block-no-text' if kinds <= {'thinking'} else 'no text'} (stop_reason {d.get('stop_reason')})"
+def proxy_stats(path):
+    L = open(path, errors="ignore").read().splitlines()
+    fails = [reason(l) for l in L if l.startswith("precompact: summary failed") and "returned no text twice" not in l]
+    fails += [reason(l) for l in L if l.startswith("precompact: summary call returned no text")]  # v1 and later: each of the two attempts has its own reply, the final 'twice' line only repeats them
+    ok = sum("compacted conversation in" in l for l in L)
+    return {"summaries_started": sum("compacting conversation" in l for l in L), "summaries_applied": ok, "summary_failures": dict(collections.Counter(fails))}
+for out in ("out-hard", "out-pc", "out-rep", "out-v4"):
     for job in sorted(glob.glob(f"{root}/{out}/*")):
         name = os.path.basename(job)
-        m = re.match(r"(?:(hard|pc)-(?P<t1>.+?)-a(?P<a1>\d+)|rep-(?P<t2>.+?)-(?P<arm2>native|pc)-r(?P<rep>\d+)-a(?P<a2>\d+))$", name)
+        m = re.match(r"(?:(hard|pc)-(?P<t1>.+?)-a(?P<a1>\d+)|(?P<pre>rep|v4)-(?P<t2>.+?)-(?P<arm2>native|pc)-r(?P<rep>\d+)-a(?P<a2>\d+))$", name)
         if not m: continue
         if m["t1"]: arm, task, rep, attempt, pas = ("native" if name.startswith("hard") else "pc"), m["t1"], 0, int(m["a1"]), 1
-        else: arm, task, rep, attempt, pas = m["arm2"], m["t2"], int(m["rep"]), int(m["a2"]), 2
+        else: arm, task, rep, attempt, pas = m["arm2"], m["t2"], int(m["rep"]), int(m["a2"]), (3 if m["pre"] == "v4" else 2)
         row = {"job": name, "pass": pas, "arm": arm, "task": task, "repeat": rep, "attempt": attempt, "state": "no trial"}
         trials = glob.glob(f"{job}/*__*")
         if trials:
@@ -32,6 +47,7 @@ for out in ("out-hard", "out-pc", "out-rep"):
                     if u: msgs += 1; peak = max(peak, sum(u.get(k, 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")))
             pl = f"{d}/agent/proxy.log"
             pc = open(pl, errors="ignore").read().count("compacted conversation in") if os.path.exists(pl) else None
+            row.update(proxy_stats(pl) if os.path.exists(pl) else {}, started_at=r.get("started_at"))
             exc = (r.get("exception_info") or {})
             row.update(exception=exc.get("exception_type"), exception_text=(exc.get("exception_message") or "")[:200])
             if ag.get("finished_at"):

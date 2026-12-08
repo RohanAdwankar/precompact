@@ -8,6 +8,9 @@ import matplotlib.pyplot as plt
 
 runs = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
 ORDER = ["batched-eval-parity", "data-anonymization", "ontology-kg-querying", "rs-archive-clone", "coq-block-bound", "telecom-entity-resolution"]
+BUILD = {1: "original proxy (sha256 5301a78f2fe5, no thinking field)", 2: "v1 (sha256 00910f5cf75f, thinking disabled)", 3: "v4 (sha256 f729f798b992)"}
+def build(r): return "" if r["arm"] == "native" else BUILD[r["pass"]]
+def noproxy(r): return r["arm"] == "pc" and r["counted"] and not (r.get("summaries_applied") or 0)   # the proxy never applied a summary: not a compaction run
 def failed(r): return r["state"] == "finished" and (r.get("messages") or 0) == 0   # died before the agent made a call (setup error): infrastructure, not counted
 for r in runs:
     r["counted"] = r["state"] == "finished" and not failed(r)
@@ -27,11 +30,12 @@ def boot(vals):
     m = [rng.choice(v, len(v)).mean() for _ in range(10000)]
     return float(v.mean()), float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))
 fmt = lambda b: "n/a" if b is None else f"{b[0]:+.0f} s ({b[1]:+.0f} to {b[2]:+.0f}, 95% bootstrap over {{n}} pairs)"
-L = ["# paired native vs precompact, terminal-bench 4.0 hard set", "", "## every run", "", "| job | pass | arm | task | rep | attempt | state | agent s | native compactions | proxy compactions | messages | peak ctx | cost usd | reward | note |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+L = ["# paired native vs precompact, terminal-bench 4.0 hard set", "", "## every run", "", "| job | pass | arm | task | rep | attempt | state | agent s | native compactions | proxy summaries applied / started | proxy summary failures | proxy build | messages | peak ctx | cost usd | reward | note |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
 for r in sorted(runs, key=lambda r: (r["pass"], ORDER.index(r["task"]) if r["task"] in ORDER else 9, r["repeat"], r["arm"], r["attempt"])):
-    note = "died before the agent started (infrastructure), not counted" if failed(r) else ("verifier unavailable (harbor docker rejects the task's no-network verifier)" if r["state"] == "finished" and r.get("reward") is None else "")
+    note = "proxy applied no summary (not a compaction run)" if noproxy(r) and not failed(r) else ""
+    note = note or "died before the agent started (infrastructure), not counted" if failed(r) else ("verifier unavailable (harbor docker rejects the task's no-network verifier)" if r["state"] == "finished" and r.get("reward") is None else "")
     f = lambda k, d=0: "" if r.get(k) is None else (f"{r[k]:.{d}f}" if isinstance(r[k], float) else str(r[k]))
-    L.append(f"| {r['job']} | {r['pass']} | {r['arm']} | {r['task']} | {r['repeat']} | {r['attempt']} | {r['state']} | {f('agent_seconds')} | {f('native_compactions')} | {f('proxy_compactions')} | {f('messages')} | {f('peak')} | {f('cost_usd', 2)} | {f('reward', 1)} | {note} |")
+    L.append(f"| {r['job']} | {r['pass']} | {r['arm']} | {r['task']} | {r['repeat']} | {r['attempt']} | {r['state']} | {f('agent_seconds')} | {f('native_compactions')} | {'' if r['arm'] == 'native' or r.get('summaries_applied') is None else str(r['summaries_applied']) + ' / ' + str(r['summaries_started'])} | {'; '.join(f'{v} x {k}' for k, v in (r.get('summary_failures') or {}).items())} | {build(r)} | {f('messages')} | {f('peak')} | {f('cost_usd', 2)} | {f('reward', 1)} | {note} |")
 L += ["", "## pairs (precompact minus native)", "", "| pass | task | rep | native s | precompact s | difference s | ratio | native reward | precompact reward |", "|---|---|---|---|---|---|---|---|---|"]
 for q in sorted(pairs, key=lambda q: (q["pass"], ORDER.index(q["task"]), q["repeat"])):
     n, p = q["n"], q["p"]
@@ -45,7 +49,9 @@ def summ(name, sel):
 L.append("## summary")
 summ("pass 1, all finished task pairs", [q for q in pairs if q["pass"] == 1])
 summ("pass 2 repeats (rs-archive-clone, coq-block-bound; post hoc subset)", [q for q in pairs if q["pass"] == 2])
+summ("pass 3 (precompact v4; rs-archive-clone, coq-block-bound; counted only where the proxy applied a summary)", [q for q in pairs if q["pass"] == 3 and not noproxy(q["p"])])
 summ("all pairs", pairs)
+summ("pairs where the proxy applied at least one summary (the only pairs that test precompact)", [q for q in pairs if not noproxy(q["p"])])
 open(f"{out}/results.md", "w").write("\n".join(L) + "\n"); print("\n".join(L[-8:]))
 # figure 1: wallclock per task, native vs precompact (pass 1 bars, pass 2 repeats as dots)
 fig, ax = plt.subplots(figsize=(12, 5.6), dpi=150)
