@@ -13,3 +13,11 @@ Disclosures:
 - DB c-native-2: the claude process hung at 0% CPU from 11:13 and was killed by hand at 11:40. The run has no data and is excluded. The driver log calls it load-contaminated; the load was 0.04, so that label is wrong. It was rerun as c-native-2-try1 (12 compactions, 665 s, one 130 s turn).
 - DB c-v2-3: turn 0 took 285 s with a first-byte time of 0.25 s, before any summary could exist, so it is an upstream stall unrelated to compaction. It inflates v2's DB session time; v2 is still faster.
 - DB c-v0-1 had one native compaction.
+
+Which model the summary calls ran on, and whether they succeeded:
+- Condition D ran Claude Code on claude-haiku-4-5, and the proxy summarizes with the request's own model, so every D summary call used haiku-4-5. That model accepts `thinking: {type: disabled}`, so the v2 summary calls in D did succeed.
+- Per v2 run, summaries started and failed. DA: 17/2, 17/1, 16/1, 17/1, 14/1. DB: 12/1, 12/1, 13/1, 12/1, 13/2. The failures are the "nothing to compact" refusals early in a session, before there is a prefix worth summarizing. Every later summary succeeded.
+- precompact-v2 (sha256 32a15689...) sends `thinking: {type: disabled}`, which claude-sonnet-5-5 and claude-opus-5-5 reject. On those models it never applies a summary. The D results do not cover them. Fixed in precompact-v3; see below.
+- Terminal-Bench 4.0 runs use the harbor claude-code agent defaults, whose model is not haiku, so the pass-1 and pass-2 proxy arms need their proxy.log summary counts checked before any of those runs are quoted as proxy runs.
+
+precompact-v3 removes the thinking field from the summary call. Reproduced against the live API with a 9-request session and a 3000 token window: v2 failed 8 summary calls on claude-sonnet-5-5 and 8 on claude-opus-5-5, and v3 started 4 summaries on each of sonnet-5-5, haiku-4-5 and opus-5-5 with one early "nothing to compact" refusal and no API errors. D has not been rerun on v3.
