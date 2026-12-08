@@ -74,18 +74,48 @@ fn summary_message(s: &str) -> Value {
 /// that must directly precede one: tool_use stays with its tool_result, and the summary (a user message)
 /// then precedes the tail, so roles still alternate.
 fn cut_point(msgs: &[Value], keep_tokens: f64) -> Option<usize> {
-    let mut tail = 0.0;
-    let mut cut = msgs.len();
+    let (mut tail, mut best, mut latest) = (0.0, None, None);
     for (i, m) in msgs.iter().enumerate().rev() {
         tail += tokens(m);
-        if tail > keep_tokens {
+        if i >= 2 && matches!(m["role"].as_str(), Some("assistant" | "system")) && msgs[i - 1]["role"] == "user" {
+            latest = latest.or(Some(i));
+            if tail <= keep_tokens {
+                best = Some(i);
+            }
+        }
+        if tail > keep_tokens && latest.is_some() {
             break;
         }
-        if i >= 2 && matches!(m["role"].as_str(), Some("assistant" | "system")) && msgs[i - 1]["role"] == "user" {
-            cut = i;
-        }
     }
-    (cut < msgs.len()).then_some(cut)
+    best.or(latest).filter(|&c| c < msgs.len())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn session(n: usize) -> Vec<Value> {
+        let mut m = vec![json!({"role": "user", "content": "task"})];
+        for i in 0..n {
+            m.push(json!({"role": "assistant", "content": [{"type": "tool_use", "id": format!("t{i}"), "name": "Bash", "input": {}}]}));
+            m.push(json!({"role": "user", "content": [{"type": "tool_result", "tool_use_id": format!("t{i}"), "content": "y".repeat(400)}]}));
+        }
+        m
+    }
+    #[test]
+    fn keeps_no_more_than_the_last_exchange_when_asked_for_nothing() {
+        let m = session(10);
+        let c = cut_point(&m, 0.0).unwrap();
+        assert_eq!(m.len() - c, 2, "the tail is the last tool_use and its tool_result");
+        assert_eq!(m[c]["role"], "assistant");
+    }
+    #[test]
+    fn keeps_more_when_allowed() {
+        let m = session(10);
+        let small = cut_point(&m, 0.0).unwrap();
+        let big = cut_point(&m, 450.0).unwrap();
+        assert!(big < small, "a larger keep budget keeps more of the recent messages");
+        assert_eq!(m[big]["role"], "assistant");
+    }
 }
 
 /// Real input size of a streamed response, from its message_start event.
@@ -241,7 +271,7 @@ async fn main() {
         http: reqwest::Client::new(),
         upstream: std::env::var("PRECOMPACT_UPSTREAM").unwrap_or("https://api.anthropic.com".into()),
         limit: env_f64("PRECOMPACT_WINDOW", 200_000.0) * env_f64("PRECOMPACT_FRACTION", 0.8),
-        keep: env_f64("PRECOMPACT_KEEP", 0.15),
+        keep: env_f64("PRECOMPACT_KEEP", 0.0),
         metrics: std::env::var("PRECOMPACT_METRICS").is_ok(),
         sessions: Mutex::new(HashMap::new()),
     });
