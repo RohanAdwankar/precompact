@@ -7,6 +7,8 @@ use futures_util::StreamExt;
 use serde_json::{json, Value};
 use std::{collections::{hash_map::DefaultHasher, HashMap}, hash::{Hash, Hasher}, sync::{Arc, Mutex}, time::Instant};
 
+/// summaries always come from the smallest model: cheap and fast, accepts thinking disabled, and does not depend on the session's model
+const SUMMARY_MODEL: &str = "claude-haiku-4-5";
 const SUMMARY_PROMPT: &str = "Write the notes you would need to carry on this work exactly where it stands, as a handover to yourself. Include: the request in the user's words; what is done and what is left; the current state with exact values (positions, numbers, names, paths, inventories); what you learned about how things work (rules, limits, errors and what fixed them); what you tried that did not work; and the very next step. Be specific and keep exact numbers. Reply with the notes only.";
 
 struct Session {
@@ -142,14 +144,6 @@ fn metric(app: &App, v: Value) {
     }
 }
 
-/// The summary call must not think: on a long conversation adaptive thinking spends the whole token budget and returns no text. Which value turns thinking off differs per model, so ask the models endpoint what the model supports.
-async fn thinking_off(app: &App, headers: &reqwest::header::HeaderMap, model: &Value) -> Option<Value> {
-    let mut h = headers.clone();
-    h.remove(reqwest::header::CONTENT_LENGTH);
-    let info: Value = app.http.get(format!("{}/v1/models/{}", app.upstream, model.as_str()?)).headers(h).send().await.ok()?.json().await.ok()?;
-    ["disabled", "between_tools"].into_iter().find(|t| info["capabilities"]["thinking"]["types"][t]["supported"] == true).map(|t| json!({"type": t}))
-}
-
 async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header::HeaderMap, body: Value, orig: Vec<Value>) {
     let started = Instant::now();
     let msgs = body["messages"].as_array().unwrap().clone();
@@ -161,9 +155,8 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
             return Err("prefix too small to be worth a summary".into());
         }
         eprintln!("precompact: compacting conversation in the background");
-        let mut req = json!({"model": body["model"], "max_tokens": 16000, "system": body["system"],
+        let mut req = json!({"model": SUMMARY_MODEL, "max_tokens": 8192, "system": body["system"], "thinking": {"type": "disabled"},
             "tools": body["tools"], "tool_choice": {"type": "none"}, "messages": &msgs[..cut]});
-        if let Some(t) = thinking_off(&app, &headers, &body["model"]).await { req["thinking"] = t; }
         req["messages"].as_array_mut().unwrap().push(json!({"role": "user", "content": SUMMARY_PROMPT}));
         let mut text = None;
         for _ in 0..2 {  // the model sometimes answers with an empty message; one retry costs less than another stretch of an oversized context

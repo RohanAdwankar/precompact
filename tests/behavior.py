@@ -7,9 +7,6 @@ state = {"empty_next": False}
 
 class Up(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
-    def do_GET(self):  # the models endpoint: this model turns thinking off only with between_tools
-        out = json.dumps({"capabilities": {"thinking": {"types": {"disabled": {"supported": False}, "between_tools": {"supported": True}}}}}).encode()
-        self.send_response(200); self.send_header("content-length", str(len(out))); self.end_headers(); self.wfile.write(out)
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["content-length"])))
         last = body["messages"][-1]["content"]; summarizing = isinstance(last, str) and last.startswith("Write the notes")
@@ -18,8 +15,8 @@ class Up(BaseHTTPRequestHandler):
             time.sleep(1.5)
         empty = summarizing and state["empty_next"]
         if empty: state["empty_next"] = False
-        # a summary request must turn thinking off with the value this model supports, or an upstream error comes back
-        out = json.dumps({"error": {"message": "wrong thinking value"}} if summarizing and body.get("thinking") != {"type": "between_tools"} else {"content": [] if empty else [{"type": "text", "text": "SUMMARY" if summarizing else "ok"}]}).encode()
+        # summary requests go to the small model with thinking disabled, or an upstream error comes back
+        out = json.dumps({"error": {"message": "wrong thinking value"}} if summarizing and (body.get("thinking") != {"type": "disabled"} or body["model"] != "claude-haiku-4-5") else {"content": [] if empty else [{"type": "text", "text": "SUMMARY" if summarizing else "ok"}]}).encode()
         self.send_response(200); self.send_header("content-length", str(len(out))); self.end_headers(); self.wfile.write(out)
 
 srv = ThreadingHTTPServer(("127.0.0.1", 18901), Up)

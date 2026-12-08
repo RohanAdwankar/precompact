@@ -29,7 +29,7 @@ if arm == "proxy":
     env.update(ANTHROPIC_BASE_URL=f"http://127.0.0.1:{port}", CLAUDE_CODE_AUTO_COMPACT_WINDOW=os.environ.get("PC_CLIENT_WINDOW", "1000000"))
 else:
     env["CLAUDE_CODE_AUTO_COMPACT_WINDOW"] = "50000"
-cmd = ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--model", "claude-haiku-4-5", "--dangerously-skip-permissions"]
+cmd = ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--model", os.environ.get("CC_MODEL", "claude-haiku-4-5"), "--dangerously-skip-permissions"]
 p = subprocess.Popen(cmd, cwd=work, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(f"{d}/claude.err", "w"), text=True, bufsize=1)
 load = []  # machine load while the run is going: (t, 1-min load average, MemAvailable MB), every 5 s; a run with load above 4 is flagged as contaminated in the analysis
 def sample():
