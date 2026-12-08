@@ -1,6 +1,6 @@
 #!/bin/bash
-# pass 4 on the local linux box with rootless docker (docker-rootless in ~/.local/docker-rootless, own socket, system docker untouched), harbor 0.28.0 through uvx. one pair at a time. rules in README.md
-export PATH=$HOME/.local/docker-rootless/docker:$HOME/.local/bin:$PATH DOCKER_HOST=unix:///run/user/1000/docker-rootless.sock
+# pass 4 on the local linux box with the system docker (rohan is in the docker group; run this inside `sg docker -c`), harbor 0.28.0 through uvx. one pair at a time. rules in README.md
+export PATH=$HOME/.local/bin:$PATH
 T=$HOME/tb4local; BIN=precompact-v6; SHA=$(cat $T/$BIN.sha)
 set -a; . $HOME/.config/oxroute/env; set +a
 export CLAUDE_FORCE_OAUTH=1
