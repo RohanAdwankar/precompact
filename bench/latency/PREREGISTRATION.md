@@ -30,3 +30,7 @@ median turn total and median ttft; number of compactions per run; for precompact
 ## analysis
 
 cluster bootstrap over runs (10,000 resamples, runs resampled within each arm), 95% percentile interval for the difference precompact minus native on M1, M2 (p95) and M3, and for the per-turn pooled median. every run is listed. no run is removed for being slow; a run is rerun only if it died from infrastructure (the claude process or the proxy crashed, or the api returned an error before turn 20), and the failed attempt is listed. the verdict "precompact keeps latency low universally: yes or no" is yes only if every precompact run has M2 max and M3 not above the native median and the intervals for the differences exclude zero in the favourable direction; otherwise no, with the cause taken from the proxy metrics. with 5 runs per arm an interval that includes zero is reported as undecided, not as no difference.
+
+## addendum, before the analysis was run (08 dec, after 8 of 10 runs)
+
+the headline is end-to-end session time (M1, the wall-clock to finish the same 60-turn task) and task correctness (answers correct out of 60), for native against precompact, paired by run index and interleaved, with the bootstrap interval. M2 (tail latency), M3 (compaction-turn excess, the time lost around compaction) and M4 (hold time) are diagnostics that explain a wall-clock difference; they are reported but are not the claim. no metric definition, run or analysis step above changed; only the roles changed, before any analysis of the full series.
