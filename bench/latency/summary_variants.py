@@ -16,7 +16,7 @@ Keep exact numbers, paths and commands. Reply with the summary only."""
 PRICE = {"claude-haiku-4-5": (1.0, 5.0, 0.1, 1.25), "claude-sonnet-5-5": (3.0, 15.0, 0.3, 3.75)}  # $/MTok input, output, cache read, cache write: assumed public list prices, not read from the API
 def api(b, beta=True):
     r = urllib.request.Request("https://api.anthropic.com/v1/messages", json.dumps(b).encode(), {"content-type": "application/json", "anthropic-version": "2023-06-01", "anthropic-beta": "oauth-2025-04-20", "authorization": "Bearer " + os.environ["CLAUDE_CODE_OAUTH_TOKEN"]})
-    for wait in (5, 20, 60, 120, 240):  # 429 from the shared subscription: back off, the other jobs on it must not starve
+    for wait in (5, 20, 60, 120, 240, 480, 900):  # 429 from the shared subscription: back off, the other jobs on it must not starve
         try: t = time.time(); d = json.load(urllib.request.urlopen(r)); d["_s"] = time.time() - t; return d
         except urllib.error.HTTPError as e:
             if e.code != 429: raise
@@ -58,7 +58,7 @@ VARIANTS = {"haiku short cap4096": ("claude-haiku-4-5", SHORT, 4096), "haiku sho
 n = int(sys.argv[2]); out = {"history_messages": len(hist), "quiz": quiz, "variants": {}}
 def one(k, i):
     m, p, c = VARIANTS[k]; r = summ(m, p, c, {"type": "disabled"} if "haiku" in m else {"type": "between_tools"}); r["score"] = score(r["text"]); return k, r
-with cf.ThreadPoolExecutor(2) as ex:
+with cf.ThreadPoolExecutor(1) as ex:
     for k, r in ex.map(lambda a: one(*a), [(k, i) for k in VARIANTS for i in range(n)]): out["variants"].setdefault(k, []).append(r)
 # session model with a warm prompt cache: first call writes the cache, the next three read it
 lat = []; summ("claude-sonnet-5-5", SHORT, 16000, {"type": "between_tools"}, cache=True)
