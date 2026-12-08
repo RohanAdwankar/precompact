@@ -1,0 +1,32 @@
+# precompact latency, controlled replay: pre-registration
+
+written and committed before any run of `run.py`. the metric, the runs and the analysis below are fixed; they are not changed after seeing results, and every run is reported.
+
+## question
+
+does precompact (the proxy that summarizes in the background) keep per-turn latency lower than claude code's native compaction when both go through the same long session, and does it ever hold a request while it compacts?
+
+## setup
+
+the game is removed. one fixed 60-turn scripted session: each turn asks claude code to `cat` one of 60 deterministic text blocks (about 3k tokens each, a fixed random seed, last line `ANSWER: <number>`) and to reply with the number. the context grows about 3 to 4k tokens per turn, so the session crosses the native compaction threshold (about 66k real tokens) several times. same model (claude-haiku-4-5), same prompts, same blocks, same effort (default), fresh empty `CLAUDE_CONFIG_DIR` (no user memory), fresh working directory per run, token from the same account.
+
+arms: native (`CLAUDE_CODE_AUTO_COMPACT_WINDOW=50000`, direct to the api, compacts at about 66k) and precompact (`ANTHROPIC_BASE_URL` to a fresh local proxy per run, `PRECOMPACT_WINDOW=67000`, `PRECOMPACT_FRACTION=1`, `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000`, `PRECOMPACT_METRICS=1`). `ENABLE_TOOL_SEARCH=true` in both. 5 runs per arm, run one at a time, interleaved (native, precompact, then precompact, native, and so on).
+
+## measurements per turn
+
+client side, one clock (unix time): time from sending the turn's user message to the first stream event (`ttfb`), to the first content token (`ttft`) and to the final result event (`total`). system events with their time (native `compact_boundary`). proxy side (precompact arm): per request the messages in and sent, estimated tokens, whether a summary was applied, `held_ms` (time the proxy held the request before forwarding), time to upstream headers and first body chunk; every summary start and end; every dropped summary with the first mismatching message index.
+
+## primary metrics (per run, then compared across arms)
+
+- M1 session time: sum of the 60 turn totals.
+- M2 tail latency: the 95th percentile and the maximum of the 60 turn totals.
+- M3 compaction-turn excess: for each turn that contains a compaction event (native: a `compact_boundary` inside the turn; precompact: a summary swap landing or a summary dropped inside the turn, from the proxy log), its total minus the run's median total over turns without a compaction event within one turn; summed over the run.
+- M4 hold time: the maximum `held_ms` over all requests (precompact arm only). a request is "held" if `held_ms` exceeds 100 ms.
+
+## secondary metrics
+
+median turn total and median ttft; number of compactions per run; for precompact, estimated tokens per request (percentiles), the share of requests with no summary applied after the first summary, and the number of dropped summaries; answers correct out of 60 (sanity only).
+
+## analysis
+
+cluster bootstrap over runs (10,000 resamples, runs resampled within each arm), 95% percentile interval for the difference precompact minus native on M1, M2 (p95) and M3, and for the per-turn pooled median. every run is listed. no run is removed for being slow; a run is rerun only if it died from infrastructure (the claude process or the proxy crashed, or the api returned an error before turn 20), and the failed attempt is listed. the verdict "precompact keeps latency low universally: yes or no" is yes only if every precompact run has M2 max and M3 not above the native median and the intervals for the differences exclude zero in the favourable direction; otherwise no, with the cause taken from the proxy metrics. with 5 runs per arm an interval that includes zero is reported as undecided, not as no difference.
