@@ -40,6 +40,9 @@ struct App {
     summary_timeout: f64,
     summary_backoff: f64,
     summary_cooldown: f64,
+    start_floor: f64, // no summary starts below this fraction of the limit
+    predict: bool,    // false: start at the floor alone (the fixed-fraction rule)
+    margin: f64,      // extra lead on the predicted landing time
     sessions: Mutex<HashMap<u64, Session>>,
 }
 
@@ -293,7 +296,7 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 eprintln!("precompact: {} messages in, {} sent, ~{t:.0} tokens", orig.len(), v["messages"].as_array().unwrap().len());
                 // a summary started now lands rate * (summary time + one request interval) tokens later and must land before the limit;
                 // the larger of the smoothed and the latest observation is used for the rate and for the summary time, so a burst or a slow summary moves the start earlier
-                if !s.pending && s.retry_at.map_or(true, |at| Instant::now() >= at) && t >= app.limit * 0.5 && t + s.rate.max(s.rate_now) * (s.summary_secs.max(s.summary_last) + 2.0 * s.gap) >= app.limit {
+                if !s.pending && s.retry_at.map_or(true, |at| Instant::now() >= at) && t >= app.limit * app.start_floor && (!app.predict || t + s.rate.max(s.rate_now) * (s.summary_secs.max(s.summary_last) + 2.0 * s.gap) * (1.0 + app.margin) >= app.limit) {
                     s.pending = true;
                     tokio::spawn(summarize(app.clone(), key, s.ratio, forward_headers(&headers), v.clone(), orig));
                 }
@@ -344,6 +347,9 @@ async fn main() {
         summary_timeout: env_f64("PRECOMPACT_SUMMARY_TIMEOUT", 180.0),
         summary_backoff: env_f64("PRECOMPACT_SUMMARY_BACKOFF", 1.0),
         summary_cooldown: env_f64("PRECOMPACT_SUMMARY_COOLDOWN", 30.0),
+        start_floor: env_f64("PRECOMPACT_START_FLOOR", 0.5),
+        predict: env_f64("PRECOMPACT_PREDICT", 1.0) != 0.0,
+        margin: env_f64("PRECOMPACT_MARGIN", 0.0),
         sessions: Mutex::new(HashMap::new()),
     });
     let addr = std::env::var("PRECOMPACT_LISTEN").unwrap_or("127.0.0.1:8899".into());
