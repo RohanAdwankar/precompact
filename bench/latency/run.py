@@ -4,6 +4,7 @@ import json, os, random, re, shutil, subprocess, sys, tempfile, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 out, arm, run_id = sys.argv[1], sys.argv[2], sys.argv[3]
 TURNS = int(sys.argv[4]) if len(sys.argv) > 4 else 60
+HEX = int(os.environ.get("BLOCK_HEX", "0"))  # 0: the original text blocks; N: blocks of N hex characters (condition B, fast context growth)
 BIN = os.environ.get("PC_BIN", os.path.expanduser("~/precompact-readme/target/release/precompact"))
 token = re.search(r"^CLAUDE_CODE_OAUTH_TOKEN=(.*)$", open(os.path.expanduser("~/.config/oxroute/env")).read(), re.M).group(1).strip("'\"")
 d = f"{out}/{run_id}-{arm}"; os.makedirs(d, exist_ok=True)
@@ -15,6 +16,7 @@ for i in range(60):
     words = ["".join(rng.choice("bcdfghjklmnprstvwz") + rng.choice("aeiou") + rng.choice("bcdfghjklmnprstvwz") for _ in range(rng.randint(1, 3))) for _ in range(1800)]
     answers[i] = str(rng.randint(100, 999))
     lines = [" ".join(words[j:j + 12]) for j in range(0, len(words), 12)]
+    if HEX: lines = ["".join(rng.choice("0123456789abcdef") for _ in range(64)) for _ in range(HEX // 64)]  # fast-growth condition: dense hex lines, about 2 characters per token
     open(f"{work}/blocks/block_{i:03d}.txt", "w").write("\n".join(lines) + f"\nANSWER: {answers[i]}\n")
 env = {"PATH": os.environ["PATH"], "HOME": os.environ["HOME"], "CLAUDE_CODE_OAUTH_TOKEN": token, "CLAUDE_CONFIG_DIR": f"{work}/.claude", "ENABLE_TOOL_SEARCH": "true", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
 proxy = None
