@@ -6,7 +6,7 @@ now = D.datetime.now(D.timezone.utc)
 ts = lambda s: D.datetime.fromisoformat(s.replace("Z", "+00:00")) if s.endswith("Z") or "+" in s else D.datetime.fromisoformat(s).replace(tzinfo=D.timezone.utc)
 rows = []
 for t in tasks:
-    jobs = sorted(glob.glob(f"{out}/hard-{t}-a*"))
+    jobs = sorted(glob.glob(f"{out}/{os.environ.get('PREFIX', 'hard')}-{t}-a*"))
     row = {"task": t, "state": "not started"}
     for job in jobs:
         trials = glob.glob(f"{job}/*__*")
