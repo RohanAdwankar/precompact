@@ -16,7 +16,7 @@ for i, (arm, color) in enumerate((("native", "#222222"), ("proxy", "#aaaaaa"))):
 ax.set_yscale("log"); ax.set_ylim(20, 6000)
 ax.set_xticks(range(len(tasks))); ax.set_xticklabels(tasks, rotation=25, ha="right", fontsize=8)
 ax.set_ylabel("agent wallclock, seconds (log scale)")
-ax.set_title("terminal-bench pilot, n=1 per arm per task, haiku, 1800s agent timeout", loc="left", fontsize=10)
+ax.set_title("original terminal-bench pilot, n=1 per arm per task, haiku, 1800s agent timeout", loc="left", fontsize=10)
 for s in ("top", "right"): ax.spines[s].set_visible(False)
 ax.legend(frameon=False, loc="upper right")
 fig.text(0.01, 0.01, "* hit the 1800s agent timeout. fibonacci-server native passed its tests anyway. train-fasttext native is the rerun after the runner died.", fontsize=7)

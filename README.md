@@ -12,11 +12,11 @@ setup: openttd 15.1 headless, town growth very fast, the agent picks which towns
 
 what it shows: removing the compaction freeze lets the same agent get through the same game faster. what it does not show: n=3 per arm, and the video replays the median run of each arm (native 1608s, precompact 713s after the prompt). the agents choose their own strategies, so a gap in people also includes strategy variance, and native ended with more people (82,759 at 2000) because it kept playing longer. in one of the three pairs native finished first (751s vs 810s). people in the towns is not a quality metric of compaction, only a clock to watch.
 
-## terminal-bench pilot
+## original terminal-bench pilot
 
-![agent wallclock per terminal-bench task, native against precompact](assets/terminal-bench.png)
+![agent wallclock per original terminal-bench task, native against precompact](assets/terminal-bench.png)
 
-ten public terminal-bench tasks (seeded draw, medium and hard), claude code with haiku, native compaction against precompact, one run per arm per task, run back to back with the order alternating. the number is the agent's wallclock in seconds; resolved is in brackets.
+ten tasks from the original terminal-bench (241 public tasks, tb cli, 30 minute agent timeout; this is not terminal-bench 4.0, the version the model cards cite) (seeded draw, medium and hard), claude code with haiku, native compaction against precompact, one run per arm per task, run back to back with the order alternating. the number is the agent's wallclock in seconds; resolved is in brackets.
 
 - fibonacci-server: native 1800* (yes), precompact 57 (yes)
 - train-fasttext: native 1800* (no), precompact 1800* (no)

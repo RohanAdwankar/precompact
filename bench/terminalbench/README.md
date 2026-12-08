@@ -1,4 +1,6 @@
-# terminal-bench pilot
+# original terminal-bench pilot
+
+this is the original terminal-bench (241 tasks, tb cli, 30 minute agent timeout), not terminal-bench 4.0 (66 tasks, harbor, 8 hour timeouts), which is the version the anthropic model cards cite. nothing here carries over to 4.0.
 
 task list for the precompact wallclock pilot. `select.py` draws 5 medium and 5 hard tasks from the 241 public tasks (terminal-bench `original-tasks`, commit d28711d) with a fixed seed (20261207), spreading across categories, no hand picking. easy tasks are excluded because they finish before compaction triggers; tasks whose instruction asks for network access or mention a gpu are excluded (28 and 3 of 241). the chosen list is in `tasks.json`, committed before any run.
 
