@@ -39,7 +39,8 @@ def run(idx, rule, kind, S, rep, real, trace=None, scale=1.0, adapt=False):
     kind_rule, val = rule
     env = {**os.environ, "PRECOMPACT_UPSTREAM": f"http://127.0.0.1:{port}", "PRECOMPACT_LISTEN": f"127.0.0.1:{port + 1}", "PRECOMPACT_WINDOW": str(L), "PRECOMPACT_FRACTION": "1", "PRECOMPACT_METRICS": "1", "PRECOMPACT_ADAPT": "1" if adapt else "0", "PRECOMPACT_SUMMARY_GUESS": str(60 * scale), "PRECOMPACT_MIN_GAP": str(1.0 * scale)}
     if kind_rule == "fixed": env.update(PRECOMPACT_PREDICT="0", PRECOMPACT_START_FLOOR=str(val))
-    else: env.update(PRECOMPACT_MARGIN=str(val))
+    elif kind_rule == "predict": env.update(PRECOMPACT_MARGIN=str(val), PRECOMPACT_START_FLOOR="0.5")   # the first sweep: floor 0.5
+    else: env.update(PRECOMPACT_MARGIN=str(val))   # "predict-floor": the proxy default floor (0.1)
     errf = open(f"/tmp/sweep-{port}.log", "w"); p = subprocess.Popen([BIN], env=env, stderr=errf); time.sleep(0.5)
     try:
         msgs = [{"role": "user", "content": "task"}]
@@ -74,6 +75,7 @@ if __name__ == "__main__":
         import real_summaries as rs
         m = rs.load(sys.argv[2]); real = [min(40000, int((len(json.dumps(m[i])) + len(json.dumps(m[i + 1]))) / 4)) for i in range(0, len(m) - 1, 2)]
     rules = [("fixed", f) for f in (0.5, 0.6, 0.7, 0.8, 0.9, 0.95)] + [("predict", m) for m in (0, 0.5, 1, 2)]
+    if os.environ.get("RULES") == "floor": rules = [("predict-floor", m) for m in (0, 0.5, 1, 2)]
     jobs = [(rule, k, S, rep) for rule in rules for k in ("slow", "mid", "fast", "tool-heavy", "real") for S in (10, 30) for rep in (0, 1)]
     done = set()
     if os.path.exists(sys.argv[1]): done = {(r["rule"], r["session"], r["S"], r["rep"]) for r in map(json.loads, open(sys.argv[1]))}

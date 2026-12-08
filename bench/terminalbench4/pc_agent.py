@@ -17,5 +17,5 @@ class ClaudeCodePrecompact(ClaudeCode):
 
     async def run(self, instruction, environment, context):
         await environment.upload_file(BIN, "/tmp/precompact")
-        await self.exec_as_agent(environment, command="chmod +x /tmp/precompact 2>/dev/null; mkdir -p /logs/agent && (PRECOMPACT_WINDOW=67000 PRECOMPACT_FRACTION=1 PRECOMPACT_LISTEN=127.0.0.1:8899 nohup /tmp/precompact > /logs/agent/proxy.log 2>&1 &) ; sleep 2; pgrep precompact")
+        await self.exec_as_agent(environment, command=f"chmod +x /tmp/precompact 2>/dev/null; mkdir -p /logs/agent && (PRECOMPACT_METRICS=1 PRECOMPACT_WINDOW={os.environ.get('PC_WINDOW', '67000')} PRECOMPACT_FRACTION=1 PRECOMPACT_LISTEN=127.0.0.1:8899 nohup /tmp/precompact > /logs/agent/proxy.log 2>&1 &) ; sleep 2; pgrep precompact")
         return await super().run(instruction, environment, context)

@@ -370,7 +370,7 @@ async fn main() {
         summary_timeout: env_f64("PRECOMPACT_SUMMARY_TIMEOUT", 180.0),
         summary_backoff: env_f64("PRECOMPACT_SUMMARY_BACKOFF", 1.0),
         summary_cooldown: env_f64("PRECOMPACT_SUMMARY_COOLDOWN", 30.0),
-        start_floor: env_f64("PRECOMPACT_START_FLOOR", 0.5),
+        start_floor: env_f64("PRECOMPACT_START_FLOOR", 0.1),
         predict: env_f64("PRECOMPACT_PREDICT", 1.0) != 0.0,
         margin: env_f64("PRECOMPACT_MARGIN", 0.0),
         adapt: env_f64("PRECOMPACT_ADAPT", 1.0) != 0.0,
