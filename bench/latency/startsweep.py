@@ -51,6 +51,7 @@ def run(idx, rule, kind, S, rep, real, trace=None, scale=1.0, adapt=False):
             time.sleep(max(0, gaps[i] - (time.time() - t0)))
         time.sleep(S * 1.3 + 2)
     finally: p.kill(); srv.shutdown()
+    if os.environ.get("DUMP"): json.dump({"sizes": sizes, "sums": sums, "gs": gs}, open(os.environ["DUMP"], "w"))
     margins = [(e["why"], round(e["value"], 2)) for e in (json.loads(l.split("precompact-metric ", 1)[1])["m"] for l in open(f"/tmp/sweep-{port}.log") if '"event":"margin"' in l)]
     os.remove(f"/tmp/sweep-{port}.log")
     cum = [0]; [cum.append(cum[-1] + g) for g in gs]
