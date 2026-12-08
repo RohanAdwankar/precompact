@@ -4,6 +4,7 @@ import json, os, random, re, shutil, subprocess, sys, tempfile, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 out, arm, run_id = sys.argv[1], sys.argv[2], sys.argv[3]
 TURNS = int(sys.argv[4]) if len(sys.argv) > 4 else 60
+USER_BLOCKS = os.environ.get("USER_BLOCKS") == "1"  # condition D: the block text is pasted into the user message, one api request per turn, no tool use
 HEX = int(os.environ.get("BLOCK_HEX", "0"))  # 0: the original text blocks; N: blocks of N hex characters (condition B, fast context growth)
 BIN = os.environ.get("PC_BIN", os.path.expanduser("~/precompact-readme/target/release/precompact"))
 token = re.search(r"^CLAUDE_CODE_OAUTH_TOKEN=(.*)$", open(os.path.expanduser("~/.config/oxroute/env")).read(), re.M).group(1).strip("'\"")
@@ -46,7 +47,8 @@ def reader():
 threading.Thread(target=reader, daemon=True).start()
 turns = []
 for i in range(TURNS):
-    msg = f"Run `cat blocks/block_{i:03d}.txt` and reply with only the number after ANSWER on its last line."
+    if USER_BLOCKS: msg = f"Data block {i}:\n" + open(f"{work}/blocks/block_{i:03d}.txt").read() + "\nReply with only the number after ANSWER on the last line of the block above."
+    else: msg = f"Run `cat blocks/block_{i:03d}.txt` and reply with only the number after ANSWER on its last line."
     with lock: start_idx = len(events)
     t_send = time.time()
     p.stdin.write(json.dumps({"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": msg}]}}) + "\n"); p.stdin.flush()
