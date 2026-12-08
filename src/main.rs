@@ -17,7 +17,7 @@ const SLACK: f64 = 0.3;
 const MIN_SUMMARY_CHARS: usize = 400;
 const SUMMARY_MAX_TOKENS: u32 = 8192;
 const SUMMARY_CONTEXT: f64 = 170_000.0; // estimated tokens of prefix the summary model can take, with headroom under its 200k window
-const SUMMARY_PROMPT: &str = "Write the notes you would need to carry on this work exactly where it stands, as a handover to yourself. Include: the request in the user's words; what is done and what is left; the current state with exact values (positions, numbers, names, paths, inventories); what you learned about how things work (rules, limits, errors and what fixed them); what you tried that did not work; and the very next step. Be specific and keep exact numbers. Reply with the notes only.";
+const SUMMARY_PROMPT: &str = "Stop the work now. Do not continue the task, do not call tools and do not say you will write the notes; reply with the notes themselves as plain text. Write the notes you would need to carry on this work exactly where it stands, as a handover to yourself. Include: the request in the user's words; what is done and what is left; the current state with exact values (positions, numbers, names, paths, inventories); what you learned about how things work (rules, limits, errors and what fixed them); what you tried that did not work; and the very next step. Be specific and keep exact numbers. Reply with the notes only.";
 
 struct Session {
     orig_k: usize,
