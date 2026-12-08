@@ -30,6 +30,11 @@ else:
     env["CLAUDE_CODE_AUTO_COMPACT_WINDOW"] = "50000"
 cmd = ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--model", "claude-haiku-4-5", "--dangerously-skip-permissions"]
 p = subprocess.Popen(cmd, cwd=work, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(f"{d}/claude.err", "w"), text=True, bufsize=1)
+load = []  # machine load while the run is going: (t, 1-min load average, MemAvailable MB), every 5 s; a run with load above 4 is flagged as contaminated in the analysis
+def sample():
+    while True:
+        load.append((time.time(), float(open("/proc/loadavg").read().split()[0]), int([l for l in open("/proc/meminfo") if l.startswith("MemAvailable")][0].split()[1]) // 1024)); time.sleep(5)
+threading.Thread(target=sample, daemon=True).start()
 events = []  # (t, event)
 lock = threading.Lock()
 def reader():
@@ -66,6 +71,6 @@ for t, e in events:
     ev = e.get("event") or {}
     if e.get("type") == "stream_event" and ev.get("type") == "message_start": cur = {"t_start": t, "usage": (ev.get("message") or {}).get("usage")}
     if e.get("type") == "stream_event" and ev.get("type") == "message_stop" and cur: cur["t_stop"] = t; reqs.append(cur); cur = None
-json.dump({"arm": arm, "run": run_id, "turns": turns, "requests": reqs, "compact_events": [(t, e) for t, e in events if e.get("type") == "system" and "compact" in str(e.get("subtype"))]}, open(f"{d}/run.json", "w"))
+json.dump({"arm": arm, "run": run_id, "turns": turns, "requests": reqs, "load": load, "compact_events": [(t, e) for t, e in events if e.get("type") == "system" and "compact" in str(e.get("subtype"))]}, open(f"{d}/run.json", "w"))
 shutil.rmtree(work, ignore_errors=True)
 print(json.dumps({"arm": arm, "run": run_id, "session_s": round(sum(t["total_s"] or 0 for t in turns), 1), "turns": len(turns), "correct": sum(t["correct"] for t in turns)}))
