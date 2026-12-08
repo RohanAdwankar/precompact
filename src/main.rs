@@ -269,8 +269,10 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
             eprintln!("precompact: compacted conversation in {:.1}s, replaces first {new_k} messages", started.elapsed().as_secs_f64());
         }
         Err(e) => {
-            s.retry_at = Some(Instant::now() + Duration::from_secs_f64(app.summary_cooldown));
-            if requested.load(std::sync::atomic::Ordering::Relaxed) { adapt(&app, s, true, "failed"); }
+            if requested.load(std::sync::atomic::Ordering::Relaxed) {   // only a request that was made and failed backs off; skipping a summary that is not worth it costs nothing
+                s.retry_at = Some(Instant::now() + Duration::from_secs_f64(app.summary_cooldown));
+                adapt(&app, s, true, "failed");
+            }
             metric(&app, json!({"event": "summary_failed", "reason": e}));
             eprintln!("precompact: summary failed: {e}");
         }

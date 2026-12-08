@@ -29,6 +29,9 @@ def call(msgs):
     req = urllib.request.Request("http://127.0.0.1:18902/v1/messages", json.dumps({"model": "m", "system": "s", "tools": [], "messages": msgs}).encode(), {"content-type": "application/json"})
     t = time.time(); urllib.request.urlopen(req).read(); return time.time() - t
 
+def last_main():  # the last ordinary request; a background summary request may arrive after it
+    return [m for summ, m in seen if not summ][-1]
+
 def convo(n):
     msgs = []
     for i in range(n):
@@ -42,7 +45,7 @@ try:
     time.sleep(2)
     full = convo(13)
     call(full)
-    sent = seen[-1][1]
+    sent = last_main()
     assert len(sent) < len(full) and "SUMMARY" in sent[0]["content"], "summary not spliced in"
     assert sent[-1] == full[-1] and sent[1:] == full[len(full) - len(sent) + 1:], "recent messages not preserved verbatim"
     # an agentic session: one user prompt, then only tool_use / tool_result pairs
@@ -66,7 +69,7 @@ try:
     call([{"role": "user", "content": "z" * 3_000_000}])  # over axum's default 2MB body limit
     call([{"role": "user", "content": "q0 " + "x" * 400}, {"role": "assistant", "content": "different"}, {"role": "user", "content": "new"}])
     call(full[:1] + [{"role": "assistant", "content": "rewritten"}] + full[2:])
-    assert "SUMMARY" not in json.dumps(seen[-1][1]), "stale summary applied after history changed"
+    assert "SUMMARY" not in json.dumps(last_main()), "stale summary applied after history changed"
     # a summary call that comes back empty must be retried, not skipped
     def other(n):
         return [{"role": "user", "content": "other-session " + m["content"]} if m["role"] == "user" else m for m in convo(n)]
@@ -74,7 +77,7 @@ try:
     for n in range(1, 13): call(other(n))
     time.sleep(5)
     call(other(13))
-    sent = seen[-1][1]
+    sent = last_main()
     assert sum(1 for s, _ in seen if s) - before >= 2, "an empty summary response was not retried"
     assert "SUMMARY" in sent[0]["content"], "no summary applied after an empty summary response"
     print("ok")
