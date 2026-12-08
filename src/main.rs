@@ -18,8 +18,11 @@ struct Session {
     tokens: f64,
     at: Instant,
     rate: f64,
+    rate_now: f64,
+    gap: f64,
     ratio: f64,
     summary_secs: f64,
+    summary_last: f64,
 }
 
 struct App {
@@ -144,7 +147,8 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
             s.prefix_hash = hash_json(&orig[..new_k]);
             s.sizes = orig[..new_k].iter().map(|m| (hash_json(std::slice::from_ref(m)), m.to_string().len())).collect();
             s.summary = Some(text);
-            s.summary_secs = 0.5 * s.summary_secs + 0.5 * started.elapsed().as_secs_f64();
+            s.summary_last = started.elapsed().as_secs_f64();
+            s.summary_secs = 0.5 * s.summary_secs + 0.5 * s.summary_last;
             eprintln!("precompact: compacted conversation in {:.1}s, replaces first {new_k} messages", started.elapsed().as_secs_f64());
         }
         Err(e) => eprintln!("precompact: summary failed: {e}"),
@@ -164,7 +168,7 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 let key = k;
                 let mut sessions = app.sessions.lock().unwrap();
                 let s = sessions.entry(key).or_insert(Session { orig_k: 0, prefix_hash: 0, sizes: vec![], summary: None, pending: false,
-                    tokens: 0.0, at: Instant::now(), rate: 0.0, ratio: 1.0, summary_secs: 60.0 });
+                    tokens: 0.0, at: Instant::now(), rate: 0.0, rate_now: 0.0, gap: 1.0, ratio: 1.0, summary_secs: 60.0, summary_last: 0.0 });
                 if s.summary.is_some() && (orig.len() < s.orig_k || hash_json(&orig[..s.orig_k]) != s.prefix_hash) {
                     let at = (0..s.orig_k.min(orig.len())).find(|&i| hash_json(std::slice::from_ref(&orig[i])) != s.sizes[i].0);
                     metric(&app, json!({"event": "summary_dropped", "orig_len": orig.len(), "orig_k": s.orig_k, "first_mismatch": at, "role": at.map(|i| orig[i]["role"].clone()), "old_len": at.map(|i| s.sizes[i].1), "new_len": at.map(|i| orig[i].to_string().len())}));
@@ -181,13 +185,17 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 raw = tokens(&v);
                 let t = raw * s.ratio;
                 let dt = s.at.elapsed().as_secs_f64().max(1.0);
+                s.gap = 0.5 * s.gap + 0.5 * dt;
                 if s.tokens > 0.0 && t > s.tokens {
-                    s.rate = 0.5 * s.rate + 0.5 * (t - s.tokens) / dt;
+                    s.rate_now = (t - s.tokens) / dt;
+                    s.rate = 0.5 * s.rate + 0.5 * s.rate_now;
                 }
                 s.tokens = t;
                 s.at = Instant::now();
                 eprintln!("precompact: {} messages in, {} sent, ~{t:.0} tokens", orig.len(), v["messages"].as_array().unwrap().len());
-                if !s.pending && t >= app.limit * 0.5 && t + s.rate * s.summary_secs >= app.limit {
+                // a summary started now lands rate * (summary time + one request interval) tokens later and must land before the limit;
+                // the larger of the smoothed and the latest observation is used for the rate and for the summary time, so a burst or a slow summary moves the start earlier
+                if !s.pending && t >= app.limit * 0.5 && t + s.rate.max(s.rate_now) * (s.summary_secs.max(s.summary_last) + 2.0 * s.gap) >= app.limit {
                     s.pending = true;
                     tokio::spawn(summarize(app.clone(), key, s.ratio, forward_headers(&headers), v.clone(), orig));
                 }
