@@ -1,0 +1,12 @@
+{
+ "seed": 20261208,
+ "source": "ProgramBench easy tasks with tests",
+ "commit": "895f65916bc5ba34a915d36da321fde0301125ad",
+ "tasks": [
+  "psampaz__go-mod-outdated.bb79367",
+  "cmatsuoka__figlet.202a0a8",
+  "sheepla__pingu.926d475",
+  "anordal__shellharden.6a6ffd4",
+  "rbakbashev__elfcat.52f8cc7"
+ ]
+}
