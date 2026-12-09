@@ -13,17 +13,17 @@ How to read the gif:
 - The terminal panes are the recorded screens replayed unedited at one constant speed for the whole video and every pane: 28.2x (10:21 of wall clock in 22 s). Nothing is cut, collapsed or sped up selectively. After the race the gif zooms out for 7 s to OpenTTD's own whole-map screenshot of the two final saves and holds for 1 s.
 - The date and elapsed time at the top center are one shared clock. The date shown is the native run's game date; the Precompact map's date differs by a few days at the same real time.
 - The chart is net worth over time for each arm. The net worth, rating and people figures under the town views are the values the game logged, drawn as text; the callout that appears at each arm's first compaction is a magnified copy of the real terminal pixels.
-- The shown pair is pair 5 of 6, chosen by a rule fixed before the runs (among the pairs where Precompact lost less time and ended with more net worth, the one with the median net-worth gap). All 12 runs are in the report (`demo-openttd/ottd7-analysis.txt`).
+- The shown pair is pair 5 of 6, chosen by a rule fixed before the runs (among the pairs where Precompact lost less time and ended with more net worth, the one with the median net-worth gap). All 12 runs are in the report (`demo/ottd7-analysis.txt`).
 
 In this pair native Claude Code compacted 15 times and was frozen for 168 s in total, 203 s counting every turn over 5 s, with a longest turn of 17.9 s. The Precompact session compacted 22 times in the background, had no native compaction, lost 0 s to turns over 5 s and had a longest turn of 4.9 s. At 1990-1-1 native had a net worth of -18,487, a company rating of 235 and 75,449 people in the three towns; Precompact had 933,302, 550 and 77,388 (the gif shows -18,679 and 933,110 on its last frame, a few game days either side of that date).
 
-All 6 pairs (12 sessions, one at a time, order alternating, every run reported, none dropped; per-run numbers in `demo-openttd/ottd7-analysis.txt`):
+All 6 pairs (12 sessions, one at a time, order alternating, every run reported, none dropped; per-run numbers in `demo/ottd7-analysis.txt`):
 
 - Time lost to compaction (turns over 5 s, summed): median 222.7 s native, 43.3 s Precompact; paired difference -194.6 s (95% bootstrap interval -231.2 to -6.8); Precompact lost less in 6 of 6 pairs. The cross-pair win rate is 0.81 with an interval of 0.50 to 1.00, so by the strict interval rule fixed beforehand the claim is borderline.
 - Precompact still lost time in four of six runs (37 to 56 s), and 3 of its 6 sessions still had native compactions (p3 5, p4 3, p6 2), because fast context growth can bring Claude Code's own trigger in before the summary lands.
 - Net worth growth: Precompact higher in 5 of 6 pairs, paired difference +731k with an interval of -131k to +10.3M, which spans zero. Three-town population: no difference (interval -7.2k to +4.4k). Company rating, a secondary outcome fixed beforehand: median 235 native, 546 Precompact, higher in 6 of 6 pairs.
 
-What it shows: with the same agent and the same game, Precompact removed most of the time lost to compaction. What it does not show: n=6 pairs and one shown pair; the agents choose their own strategies, so net worth, rating and population also carry strategy variance, and none of them is a measure of compaction quality. The earlier checkpoint-start batch (a dense 53,000-person starting city, build `precompact-v3`) is a separate result in `demo-openttd/PREREG.md` and is not mixed in.
+What it shows: with the same agent and the same game, Precompact removed most of the time lost to compaction. What it does not show: n=6 pairs and one shown pair; the agents choose their own strategies, so net worth, rating and population also carry strategy variance, and none of them is a measure of compaction quality. The earlier checkpoint-start batch (a dense 53,000-person starting city, build `precompact-v3`) is a separate result in `demo/PREREG.md` and is not mixed in.
 
 ## Chess, 24 games
 

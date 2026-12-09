@@ -1,6 +1,6 @@
 """Run one real interactive Claude Code session in a terminal and record everything it prints, with timestamps.
-usage: uv run --with pyte python demo2/record.py native|proxy <label> [window] [prompt-file]
-Writes demo2/runs/<label>/{raw.jsonl,proxy.jsonl,summary.json}; the session works in /tmp/precompact-runs/<label>/work. The proxy arm needs target/release/precompact built."""
+usage: uv run --with pyte python demo/record.py native|proxy <label> [window] [prompt-file]
+Writes demo/runs/<label>/{raw.jsonl,proxy.jsonl,summary.json}; the session works in demo/runs-work/<label>/work. The proxy arm needs target/release/precompact built."""
 import base64, fcntl, glob, json, os, pty, select, shutil, struct, subprocess, sys, termios, threading, time
 from pathlib import Path
 import pyte
@@ -11,17 +11,18 @@ max_secs = int(sys.argv[4]) if len(sys.argv) > 4 else 2400
 trigger = sys.argv[5] if len(sys.argv) > 5 else None  # proxy arm: compact when the real context reaches this many tokens
 root = Path(__file__).resolve().parent
 prompt = (root / "prompt.txt").read_text().strip()
-run = root / "runs" / label; work = Path("/tmp/precompact-runs") / label / "work"  # outside any repo, so the session sees only the pelican project
-shutil.rmtree(run, ignore_errors=True); shutil.rmtree(work.parent, ignore_errors=True); run.mkdir(parents=True); shutil.copytree(root / "start", work)
-sim = work.parent / "sim"; sim.mkdir(); shutil.copy(root / "migrate", sim / "migrate"); shutil.copy(root / "files.json", sim / "files.json"); shutil.copytree(root / "repo_src", sim / "repo_src"); shutil.copytree(root / "repo_src", work / "repo"); (work / "migrate").symlink_to(sim / "migrate")
+run = root / "runs" / label; work = root / "runs-work" / label / "work"
+shutil.rmtree(run, ignore_errors=True); shutil.rmtree(work.parent, ignore_errors=True); run.mkdir(parents=True); work.mkdir(parents=True)
+sim = work.parent / "game"
+(work / "ttd").write_text(f'#!/bin/sh\nTTD_DIR={sim} exec {root}/ttd "$@"\n'); (work / "ttd").chmod(0o755)
 COLS, ROWS = 100, 34
 env = {**{k: v for k, v in os.environ.items() if not k.startswith("CLAUDE") or k == "CLAUDE_CODE_OAUTH_TOKEN"}, "DISABLE_AUTOUPDATER": "1", "CLAUDE_CODE_AUTO_COMPACT_WINDOW": window, "TERM": "xterm-256color", "COLUMNS": str(COLS), "LINES": str(ROWS)}
 start = start_wall = time.time()  # t=0 of every timestamp in the recording
 proxy_log, proxy = [], None
 if arm == "proxy":
     # precompact keeps the context under the window, so Claude Code is told its window is large: it never compacts itself and never warns that context is low
-    env |= {"ANTHROPIC_BASE_URL": "http://127.0.0.1:8899", "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "1000000", "ENABLE_TOOL_SEARCH": "true"}  # a custom base url turns deferred tool loading off unless asked, which would add tens of thousands of tokens
-    proxy = subprocess.Popen([str(root.parent / "target/release/precompact")], env={**os.environ, "PRECOMPACT_WINDOW": trigger or window, **({"PRECOMPACT_FRACTION": "1"} if trigger else {})}, stderr=subprocess.PIPE, text=True)
+    env |= {"ANTHROPIC_BASE_URL": "http://127.0.0.1:8897", "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "1000000", "ENABLE_TOOL_SEARCH": "true"}  # a custom base url turns deferred tool loading off unless asked, which would add tens of thousands of tokens
+    proxy = subprocess.Popen([str(root.parent / "target/release/precompact")], env={**os.environ, "PRECOMPACT_LISTEN": "127.0.0.1:8897", "PRECOMPACT_WINDOW": trigger or window, **({"PRECOMPACT_FRACTION": "1"} if trigger else {})}, stderr=subprocess.PIPE, text=True)
     threading.Thread(target=lambda: [proxy_log.append((time.time() - start, l.strip())) for l in proxy.stderr], daemon=True).start()
     time.sleep(1)
 
@@ -65,16 +66,13 @@ time.sleep(0.4); send("\r")
 t_sent = time.time() - start
 
 def session_log():
-    fs = [f for f in glob.glob(os.path.expanduser(f"~/.claude/projects/*{label}-work/*.jsonl")) if os.path.getmtime(f) > start_wall]
+    fs = [f for f in glob.glob(os.path.expanduser("~/.claude/projects/" + str(work).replace("/", "-").replace(".", "-") + "/*.jsonl")) if os.path.getmtime(f) > start_wall]
     return max(fs, key=os.path.getmtime, default=None)
 def finished():
     f = session_log()
-    if not f: return False
-    last = None
-    for line in open(f):
-        x = json.loads(line)
-        if x.get("type") == "assistant": last = x
-    return bool(last) and last["message"].get("stop_reason") in ("end_turn", "stop_sequence") and time.time() - os.path.getmtime(f) > 4
+    if not f or not (sim / "log.jsonl").exists(): return False
+    last = [x for x in json.loads(open(sim / "log.jsonl").readlines()[-1])["out"] if x.startswith("state")][0]
+    return int(last.split("date=")[1].split("-")[0]) >= 2000 and time.time() - os.path.getmtime(f) > 6
 try: wait_for(finished, max_secs, "the session to finish"); finished_ok = True
 except SystemExit: finished_ok = False
 end = time.time() - start
