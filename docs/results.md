@@ -14,19 +14,6 @@ Settings, all environment variables: `PRECOMPACT_WINDOW` (context window in toke
 
 Test: `uv run python tests/behavior.py` after building.
 
-## Head-to-head against native autocompact
-
-`bench/headtohead.py native|proxy 160000 160000` runs the same 39-turn real `claude -p --resume` session in each arm: turn 0 plants a code, turns 1-36 each send a ~20KB document (about 14k tokens) and ask for its first word, and the last two turns ask for the planted code and a key buried in document 4. Same model, same prompts, same machine, arms run one after the other. Native arm: `CLAUDE_CODE_AUTO_COMPACT_WINDOW=160000`. Proxy arm: the same window for precompact, with `DISABLE_AUTO_COMPACT=1`, because Claude Code decides to compact from its own local history and fired anyway even when the proxy had already shrunk what the API saw.
-
-| | native | precompact |
-|---|---|---|
-| compactions | 5 | 9 |
-| turns that blocked on compaction | 5 (11.3-17.4s) | 0 (max turn 6.3s) |
-| total wall time, 39 turns | 187s | 144s |
-| recalled planted code and buried key | yes, yes | yes, yes |
-
-Raw per-turn numbers are in `bench/results-native.json` and `bench/results-proxy.json`. Caveats: one run per arm; per-turn times vary by about a second between runs (an earlier native run totalled 178s); window and tool output sizes are chosen so both arms compact repeatedly; the summarizer in the proxy arm is a separate extra API call per compaction, so it spends more tokens than native.
-
 ## Real coding task: the phase cube animation
 
 `demo/run.py native|proxy <id> 50000` runs one real `claude -p` session on a long coding task (`demo/task.txt`, `demo/SPEC.md`): read the phase game's source and the three.js post-processing sources, then build a looping 3d animation of its dimension shift on a cube, render frames with `demo/render.py` and fix what looks wrong. Same task, same model, same machine, five runs per arm run interleaved. The context window is scaled down to 50k (`CLAUDE_CODE_AUTO_COMPACT_WINDOW`, and the proxy window) so one task crosses it, as a much longer session would cross the real one. The game has no cube effect, so the closest equivalent was built: its colour-grade dimension shift and peek distortion on a cube.

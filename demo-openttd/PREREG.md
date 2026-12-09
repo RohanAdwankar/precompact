@@ -1,4 +1,4 @@
-# openttd compaction benchmark, fixed before any run
+# openttd compaction demo, fixed before any run
 
 Status: on hold (not run) while the latency test uses the machine. If run, nothing below changes after seeing results.
 
@@ -32,7 +32,7 @@ Environment: load average and available memory are logged at the start and end o
 
 Precompact build for every OpenTTD run: precompact-v2 (tag in RohanAdwankar/precompact, built from a0ac247, results commit 5ecf4c3), binary sha256 32a15689ef19c06d6a39364f16ca53000431c4a7dc0badb7bff9185a1c405372, BUILD=32a15689ef19, verified 2026-12-08 12:15 UTC, used through PRECOMPACT_BIN. bench2.sh refuses to start unless BUILD=<sha256 prefix> matches the binary and logs the hash at the start of every session. Any run made with an earlier build (all runs so far: ottd2, ottd3, and the discarded ottd5/ottd6 starts) is either discarded or disclosed as a prior-version result, never mixed into the fixed-build comparison.
 
-Demo-run selection rule (restated before the first v2 run): among the 8 same-index pairs (nK, pK) keep those where precompact has less time lost and higher net worth at 2005-1-1; the shown pair is the one with the median net-worth gap among them (lowest index on a tie); if none qualifies, none is shown. All runs, including losses and failed attempts, are disclosed. Known limit to disclose: Precompact's condition C showed the fast-growth race is infeasible when Claude Code's trigger sits right above Precompact's limit, so native compactions can still occur in fast-growth demos; condition D passed for v2 (0 Claude Code compactions in 10 v2 runs, median turn within 0.3 s of native); Terminal-Bench v2 results are still pending.
+Demo-run selection rule (restated before the first v2 run): among the 8 same-index pairs (nK, pK) keep those where precompact has less time lost and higher net worth at 2005-1-1; the shown pair is the one with the median net-worth gap among them (lowest index on a tie); if none qualifies, none is shown. All runs, including losses and failed attempts, are disclosed. Known limit to disclose: Precompact's condition C showed the fast-growth race is infeasible when Claude Code's trigger sits right above Precompact's limit, so native compactions can still occur in fast-growth demos; condition D passed for v2 (0 Claude Code compactions in 10 v2 runs, median turn within 0.3 s of native).
 
 ## Invalid-build runs, disclosed (2026-12-08 13:10 UTC)
 

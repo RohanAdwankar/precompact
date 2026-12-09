@@ -35,10 +35,6 @@ precompact won 23 of 24: native lost on time in 17 games, precompact lost on tim
 
 what the gif is: it opens with game j5 (the median game by native blocked time): the two terminals are the recorded screens replayed at 10x, and the board and clocks are drawn from the game server's move log. then a grid of all 24 games, drawn from the same move logs at 24x (boards and clocks, not terminals). the two parts run at different speeds. it does not show why a given game was lost or how well either side plays chess (both are the same model, the clock is the difference). per game numbers are in [docs/chess-results.md](docs/chess-results.md).
 
-## terminal-bench 4.0
-
-terminal-bench 4.0 (66 tasks, harbor 0.28.0, claude code, sonnet 5.5) is the version the model cards cite. on its six longest single-container tasks (the hard set) native claude code compacted 1, 0, 2, 4, 3 and 0 times per run, a median of 1.5, so most of these tasks are short for compaction. in the earlier passes the proxy's background summaries often failed (thinking-only replies on sonnet 5.5, then a rejected thinking setting), so those proxy runs are not tests of precompact; every run is listed in [bench/terminalbench4/results](bench/terminalbench4/results/README.md). pass 4 caps each run at 10 minutes and shrinks the windows so compaction fires inside that time (native window 20,000, proxy limit 26,000; not comparable to the other passes): on ontology-kg-querying, coq-block-bound and batched-eval-parity, 2 repeats each, the proxy arm had no native compaction in all 6 runs and applied 2 to 5 summaries per run with no failed request, and its wallclock was 41 s shorter on average than native (interval -106 to +13 s). at a 10 minute cap most tasks score 0 in both arms, so this cannot show an equal pass rate, and coq-block-bound repeat 1 was solved by native only. the scheduling curve, the default start margin and the held-out checks are in [bench/END-STATE.md](bench/END-STATE.md). no run supports a claim of faster at equal pass rate.
-
 ## getting started
 
 ```
