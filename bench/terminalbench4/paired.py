@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 
 runs = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
 ORDER = ["batched-eval-parity", "data-anonymization", "ontology-kg-querying", "rs-archive-clone", "coq-block-bound", "telecom-entity-resolution"]
-BUILD = {1: "original proxy (sha256 5301a78f2fe5, no thinking field)", 2: "v1 (sha256 00910f5cf75f, thinking disabled)", 3: "v4 (sha256 f729f798b992)", 4: "see README pass 4"}
+BUILD = {1: "original proxy (sha256 5301a78f2fe5, no thinking field)", 2: "v1 (sha256 00910f5cf75f, thinking disabled)", 3: "v4 (sha256 f729f798b992)", 4: "v6 (sha256 7524f87e4e66, proxy limit 26000)"}
 def build(r): return "" if r["arm"] == "native" else BUILD[r["pass"]]
 def noproxy(r): return r["arm"] == "pc" and r["counted"] and not (r.get("summaries_applied") or 0)   # the proxy never applied a summary: not a compaction run
 def failed(r): return r["state"] == "finished" and (r.get("messages") or 0) == 0   # died before the agent made a call (setup error): infrastructure, not counted
@@ -50,6 +50,7 @@ L.append("## summary")
 summ("pass 1, all finished task pairs", [q for q in pairs if q["pass"] == 1])
 summ("pass 2 repeats (rs-archive-clone, coq-block-bound; post hoc subset)", [q for q in pairs if q["pass"] == 2])
 summ("pass 3 (precompact v4; rs-archive-clone, coq-block-bound; counted only where the proxy applied a summary)", [q for q in pairs if q["pass"] == 3 and not noproxy(q["p"])])
+summ("pass 4 (10 minute cap, shrunken windows: native 20000, proxy limit 26000; precompact v6)", [q for q in pairs if q["pass"] == 4])
 summ("all pairs", pairs)
 summ("pairs where the proxy applied at least one summary (the only pairs that test precompact)", [q for q in pairs if not noproxy(q["p"])])
 open(f"{out}/results.md", "w").write("\n".join(L) + "\n"); print("\n".join(L[-8:]))
