@@ -163,11 +163,17 @@ fn forward_headers(h: &HeaderMap) -> reqwest::header::HeaderMap {
     out
 }
 
+/// diagnostics go to the proxy's own log file and never to the terminal: Claude Code runs in the same terminal and the user must see nothing
+fn log(line: &str) {
+    use std::io::Write;
+    let path = std::env::var("PRECOMPACT_LOG").unwrap_or_else(|_| format!("{}/precompact/proxy.log", std::env::var("XDG_STATE_HOME").unwrap_or_else(|_| format!("{}/.local/state", std::env::var("HOME").unwrap_or_default()))));
+    let _ = std::fs::create_dir_all(std::path::Path::new(&path).parent().unwrap());
+    let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis();
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) { let _ = writeln!(f, "{ms} {line}"); }
+}
+
 fn metric(app: &App, v: Value) {
-    if app.metrics {
-        let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis();
-        eprintln!("precompact-metric {}", json!({"t_ms": ms as u64, "m": v}));
-    }
+    if app.metrics { log(&format!("precompact-metric {}", json!({"m": v}))); }
 }
 
 /// one summary attempt: Ok(text) only for a complete, non-empty message; Err((retryable, reason, retry-after)) otherwise
@@ -244,7 +250,7 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
         if msgs[..cut].iter().map(tokens).sum::<f64>() * ratio > SUMMARY_CONTEXT {
             return Err("prefix does not fit the summary model's context".into());
         }
-        eprintln!("precompact: compacting conversation in the background");
+        log("compacting conversation in the background");
         let mut req = json!({"model": SUMMARY_MODEL, "max_tokens": SUMMARY_MAX_TOKENS, "system": body["system"], "thinking": {"type": "disabled"},
             "tools": body["tools"], "tool_choice": {"type": "none"},
             "messages": msgs[..cut].iter().filter(|m| m["role"] != "system").collect::<Vec<_>>()}); // mid-conversation system messages carry per-turn controls (output_config.effort) that other models reject, and nothing a summary needs
@@ -266,7 +272,7 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
             if 1.0 - s.tokens / app.limit > SLACK { adapt(&app, s, false, "slack"); }
             s.summary_last = started.elapsed().as_secs_f64();
             s.summary_secs = 0.5 * s.summary_secs + 0.5 * s.summary_last;
-            eprintln!("precompact: compacted conversation in {:.1}s, replaces first {new_k} messages", started.elapsed().as_secs_f64());
+            log(&format!("compacted conversation in {:.1}s, replaces first {new_k} messages", started.elapsed().as_secs_f64()));
         }
         Err(e) => {
             if requested.load(std::sync::atomic::Ordering::Relaxed) {   // only a request that was made and failed backs off; skipping a summary that is not worth it costs nothing
@@ -274,7 +280,7 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
                 adapt(&app, s, true, "failed");
             }
             metric(&app, json!({"event": "summary_failed", "reason": e}));
-            eprintln!("precompact: summary failed: {e}");
+            log(&format!("summary failed: {e}"));
         }
     }
 }
@@ -318,7 +324,6 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 }
                 s.tokens = t;
                 s.at = Instant::now();
-                eprintln!("precompact: {} messages in, {} sent, ~{t:.0} tokens", orig.len(), v["messages"].as_array().unwrap().len());
                 // a summary started now lands rate * (summary time + one request interval) tokens later and must land before the limit;
                 // the larger of the smoothed and the latest observation is used for the rate and for the summary time, so a burst or a slow summary moves the start earlier
                 if !s.pending && s.retry_at.map_or(true, |at| Instant::now() >= at) && t >= app.limit * app.start_floor && (!app.predict || t + s.rate.max(s.rate_now) * (s.summary_secs.max(s.summary_last) + 2.0 * s.gap) * (1.0 + s.margin) >= app.limit) {
@@ -363,6 +368,7 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
 
 #[tokio::main]
 async fn main() {
+    std::panic::set_hook(Box::new(|p| log(&format!("panic: {p}"))));
     let app = Arc::new(App {
         http: reqwest::Client::new(),
         upstream: std::env::var("PRECOMPACT_UPSTREAM").unwrap_or("https://api.anthropic.com".into()),
@@ -381,6 +387,6 @@ async fn main() {
         sessions: Mutex::new(HashMap::new()),
     });
     let addr = std::env::var("PRECOMPACT_LISTEN").unwrap_or("127.0.0.1:8899".into());
-    eprintln!("precompact: listening on {addr}, run claude with ANTHROPIC_BASE_URL=http://{addr}");
+    log(&format!("listening on {addr}"));
     axum::serve(tokio::net::TcpListener::bind(addr).await.unwrap(), Router::new().fallback(proxy).layer(DefaultBodyLimit::disable()).with_state(app)).await.unwrap();
 }

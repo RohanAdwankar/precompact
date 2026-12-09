@@ -49,8 +49,8 @@ def replay(i, path, upstream_port, binary, window):
     while n < len(msgs) and size < int(os.environ.get("CHARS", "1600000")): size += len(json.dumps(msgs[n])); n += 1
     msgs = msgs[:n]; stride = max(1, len(msgs) // 120)
     log = open(f"/tmp/real-sum-{i}.log", "w")
-    env = {**os.environ, "PRECOMPACT_UPSTREAM": f"http://127.0.0.1:{upstream_port}", "PRECOMPACT_LISTEN": f"127.0.0.1:{port}", "PRECOMPACT_WINDOW": str(window), "PRECOMPACT_FRACTION": "1", "PRECOMPACT_METRICS": "1"}
-    p = subprocess.Popen([binary], env=env, stderr=log); time.sleep(0.5)
+    env = {**os.environ, "PRECOMPACT_UPSTREAM": f"http://127.0.0.1:{upstream_port}", "PRECOMPACT_LISTEN": f"127.0.0.1:{port}", "PRECOMPACT_WINDOW": str(window), "PRECOMPACT_FRACTION": "1", "PRECOMPACT_METRICS": "1", "PRECOMPACT_LOG": f"/tmp/real-sum-{i}.log"}
+    p = subprocess.Popen([binary], env=env); time.sleep(0.5)
     try:
         for k in list(range(1, len(msgs), stride)) + [len(msgs)]:
             if msgs[k - 1]["role"] != "user": continue

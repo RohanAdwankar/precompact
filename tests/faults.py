@@ -41,8 +41,8 @@ def run_case(port, fault, fail_attempts):
                 self.send_response(status); [self.send_header(k, v) for k, v in hdrs.items()]; self.send_header("content-length", str(len(out))); self.end_headers(); self.wfile.write(out)
             except OSError: pass
     srv = ThreadingHTTPServer(("127.0.0.1", port), Up); threading.Thread(target=srv.serve_forever, daemon=True).start()
-    env = {**os.environ, "PRECOMPACT_UPSTREAM": f"http://127.0.0.1:{port}", "PRECOMPACT_LISTEN": f"127.0.0.1:{port + 1}", "PRECOMPACT_WINDOW": "4000", "PRECOMPACT_SUMMARY_BACKOFF": "0.05", "PRECOMPACT_SUMMARY_TIMEOUT": "1", "PRECOMPACT_SUMMARY_COOLDOWN": "3600", "PRECOMPACT_METRICS": "1"}
-    log = open(f"/tmp/faults-{port}.log", "w"); proxy = subprocess.Popen(["target/release/precompact"], env=env, stderr=log); time.sleep(0.5)
+    env = {**os.environ, "PRECOMPACT_UPSTREAM": f"http://127.0.0.1:{port}", "PRECOMPACT_LISTEN": f"127.0.0.1:{port + 1}", "PRECOMPACT_WINDOW": "4000", "PRECOMPACT_SUMMARY_BACKOFF": "0.05", "PRECOMPACT_SUMMARY_TIMEOUT": "1", "PRECOMPACT_SUMMARY_COOLDOWN": "3600", "PRECOMPACT_METRICS": "1", "PRECOMPACT_LOG": f"/tmp/faults-{port}.log"}
+    open(f"/tmp/faults-{port}.log", "w").close(); proxy = subprocess.Popen(["target/release/precompact"], env=env); time.sleep(0.5)
     try:
         def call(msgs):
             urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port + 1}/v1/messages", json.dumps({"model": "m", "system": "s", "tools": [], "messages": msgs}).encode(), {"content-type": "application/json"})).read()

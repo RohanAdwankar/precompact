@@ -10,7 +10,7 @@ target/release/precompact &
 ANTHROPIC_BASE_URL=http://127.0.0.1:8899 claude
 ```
 
-Settings, all environment variables: `PRECOMPACT_WINDOW` (context window in tokens, default 200000), `PRECOMPACT_FRACTION` (share of the window to stay under, default 0.8), `PRECOMPACT_LISTEN`, `PRECOMPACT_UPSTREAM`. Context size is estimated as bytes divided by four, then scaled by the ratio of real to estimated input tokens seen in the last response.
+Settings, all environment variables: `PRECOMPACT_WINDOW` (context window in tokens, default 200000), `PRECOMPACT_FRACTION` (share of the window to stay under, default 0.8), `PRECOMPACT_LISTEN`, `PRECOMPACT_UPSTREAM`. Context size is estimated as bytes divided by four, then scaled by the ratio of real to estimated input tokens seen in the last response. `PRECOMPACT_LOG` (file for diagnostics, default `~/.local/state/precompact/proxy.log`; the proxy prints nothing to the terminal).
 
 Test: `uv run python tests/behavior.py` after building.
 
