@@ -33,7 +33,8 @@ struct Session {
     ratio: f64,
     summary_secs: f64,
     summary_last: f64,
-    retry_at: Option<Instant>, // after a failed summary, no new one until then
+    retry_at: Option<Instant>, // after a failed summary request, no new one until then
+    retry_tokens: f64,         // and not until the context has grown by a step (a twentieth of the limit)
     margin: f64,   // this session's extra lead on the predicted landing time, adapted from outcomes
     over: bool,    // the last request was above the limit
 }
@@ -233,23 +234,20 @@ fn adapt(app: &App, s: &mut Session, up: bool, why: &str) {
     metric(app, json!({"event": "margin", "value": s.margin, "why": why}));
 }
 
-async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header::HeaderMap, body: Value, orig: Vec<Value>) {
+/// where a summary may cut, or None when no summary is worth starting: the prefix it would replace must be large enough
+/// (a tenth of the limit), must not separate a tool_use from its tool_result, and must fit the summary model's context
+fn summary_cut(msgs: &[Value], limit: f64, keep: f64, ratio: f64) -> Option<usize> {
+    let cut = cut_point(msgs, keep / ratio)?;
+    let prefix = msgs[..cut].iter().map(tokens).sum::<f64>() * ratio;
+    (prefix >= limit * 0.1 && prefix <= SUMMARY_CONTEXT && tool_pairs_intact(msgs, cut)).then_some(cut)
+}
+
+async fn summarize(app: Arc<App>, key: u64, cut: usize, headers: reqwest::header::HeaderMap, body: Value, orig: Vec<Value>) {
     let started = Instant::now();
     let msgs = body["messages"].as_array().unwrap().clone();
     let had_summary = app.sessions.lock().unwrap()[&key].summary.is_some();
-    let keep = app.limit * app.keep / ratio;
-    let requested = std::sync::atomic::AtomicBool::new(false); // a summary request was actually made (not skipped before sending)
+    let requested = std::sync::atomic::AtomicBool::new(false); // a summary request was actually made
     let result = async {
-        let cut = cut_point(&msgs, keep).ok_or("nothing to compact")?;
-        if msgs[..cut].iter().map(tokens).sum::<f64>() * ratio < app.limit * 0.1 {
-            return Err("prefix too small to be worth a summary".into());
-        }
-        if !tool_pairs_intact(&msgs, cut) {
-            return Err("cut would separate a tool_use from its tool_result".into());
-        }
-        if msgs[..cut].iter().map(tokens).sum::<f64>() * ratio > SUMMARY_CONTEXT {
-            return Err("prefix does not fit the summary model's context".into());
-        }
         log("compacting conversation in the background");
         let mut req = json!({"model": SUMMARY_MODEL, "max_tokens": SUMMARY_MAX_TOKENS, "system": body["system"], "thinking": {"type": "disabled"},
             "tools": body["tools"], "tool_choice": {"type": "none"},
@@ -277,6 +275,7 @@ async fn summarize(app: Arc<App>, key: u64, ratio: f64, headers: reqwest::header
         Err(e) => {
             if requested.load(std::sync::atomic::Ordering::Relaxed) {   // only a request that was made and failed backs off; skipping a summary that is not worth it costs nothing
                 s.retry_at = Some(Instant::now() + Duration::from_secs_f64(app.summary_cooldown));
+                s.retry_tokens = s.tokens + app.limit / 20.0;
                 adapt(&app, s, true, "failed");
             }
             metric(&app, json!({"event": "summary_failed", "reason": e}));
@@ -298,7 +297,7 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 let key = k;
                 let mut sessions = app.sessions.lock().unwrap();
                 let s = sessions.entry(key).or_insert(Session { orig_k: 0, prefix_hash: 0, sizes: vec![], summary: None, pending: false,
-                    tokens: 0.0, at: Instant::now(), rate: 0.0, rate_now: 0.0, gap: 1.0, ratio: 1.0, summary_secs: app.summary_guess, summary_last: 0.0, retry_at: None, margin: app.margin, over: false });
+                    tokens: 0.0, at: Instant::now(), rate: 0.0, rate_now: 0.0, gap: 1.0, ratio: 1.0, summary_secs: app.summary_guess, summary_last: 0.0, retry_at: None, retry_tokens: 0.0, margin: app.margin, over: false });
                 if s.summary.is_some() && (orig.len() < s.orig_k || hash_json(&orig[..s.orig_k]) != s.prefix_hash) {
                     let at = (0..s.orig_k.min(orig.len())).find(|&i| hash_json(std::slice::from_ref(&orig[i])) != s.sizes[i].0);
                     metric(&app, json!({"event": "summary_dropped", "orig_len": orig.len(), "orig_k": s.orig_k, "first_mismatch": at, "role": at.map(|i| orig[i]["role"].clone()), "old_len": at.map(|i| s.sizes[i].1), "new_len": at.map(|i| orig[i].to_string().len())}));
@@ -326,9 +325,11 @@ async fn proxy(State(app): State<Arc<App>>, method: Method, uri: Uri, headers: H
                 s.at = Instant::now();
                 // a summary started now lands rate * (summary time + one request interval) tokens later and must land before the limit;
                 // the larger of the smoothed and the latest observation is used for the rate and for the summary time, so a burst or a slow summary moves the start earlier
-                if !s.pending && s.retry_at.map_or(true, |at| Instant::now() >= at) && t >= app.limit * app.start_floor && (!app.predict || t + s.rate.max(s.rate_now) * (s.summary_secs.max(s.summary_last) + 2.0 * s.gap) * (1.0 + s.margin) >= app.limit) {
-                    s.pending = true;
-                    tokio::spawn(summarize(app.clone(), key, s.ratio, forward_headers(&headers), v.clone(), orig));
+                if !s.pending && s.retry_at.map_or(true, |at| Instant::now() >= at) && t >= s.retry_tokens && t >= app.limit * app.start_floor && (!app.predict || t + s.rate.max(s.rate_now) * (s.summary_secs.max(s.summary_last) + 2.0 * s.gap) * (1.0 + s.margin) >= app.limit) {
+                    if let Some(cut) = summary_cut(v["messages"].as_array().unwrap(), app.limit, app.limit * app.keep, s.ratio) {
+                        s.pending = true;
+                        tokio::spawn(summarize(app.clone(), key, cut, forward_headers(&headers), v.clone(), orig));
+                    }
                 }
                 out = serde_json::to_vec(&v).unwrap().into();
                 metric(&app, json!({"event": "request", "msgs_in": orig_len, "msgs_sent": v["messages"].as_array().unwrap().len(), "tokens": t, "summary_applied": applied, "held_ms": arrived.elapsed().as_secs_f64() * 1000.0}));
@@ -378,7 +379,7 @@ async fn main() {
         summary_timeout: env_f64("PRECOMPACT_SUMMARY_TIMEOUT", 180.0),
         summary_backoff: env_f64("PRECOMPACT_SUMMARY_BACKOFF", 1.0),
         summary_cooldown: env_f64("PRECOMPACT_SUMMARY_COOLDOWN", 30.0),
-        start_floor: env_f64("PRECOMPACT_START_FLOOR", 0.1),
+        start_floor: env_f64("PRECOMPACT_START_FLOOR", 0.5),
         predict: env_f64("PRECOMPACT_PREDICT", 1.0) != 0.0,
         margin: env_f64("PRECOMPACT_MARGIN", 0.0),
         adapt: env_f64("PRECOMPACT_ADAPT", 1.0) != 0.0,
