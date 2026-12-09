@@ -1,0 +1,22 @@
+per run: label net_growth rating pop3 calls/yr lost5_s max_turn native_compactions native_stall_s precompact_compactions
+ottd7-n1 1091765 334 73889 5.4 269.2 19.8 15 227.6 0
+ottd7-p1 584267 542 66075 7.6 49.3 7.6 0 0.0 22
+ottd7-n2 4047 87 79846 8.2 37.7 14.9 2 23.9 0
+ottd7-p2 248924 352 73238 7.2 37.4 8.5 0 0.0 20
+ottd7-n3 151250 235 66446 6.1 242.0 21.3 13 184.8 0
+ottd7-p3 3982892 589 72826 10.4 56.2 18.2 5 34.3 21
+ottd7-n4 534456 391 73406 6.1 296.9 22.4 20 257.8 0
+ottd7-p4 17291917 682 73570 9.5 54.4 13.2 3 19.7 22
+ottd7-n5 -18487 235 75449 9.5 203.4 17.9 15 167.9 0
+ottd7-p5 933302 550 77388 9.7 0 4.9 0 0.0 22
+ottd7-n6 542223 102 78907 7.4 22.2 22.2 1 15.7 0
+ottd7-p6 1052775 420 81309 9.3 9.0 9.0 2 6.9 23
+
+time lost (turns > 5 s, s), lower better: median native 222.7 precompact 43.3; paired median diff (p-n) -194.6 CI [-231.2, -6.8]; same-index precompact wins 6/6; cross-pair win rate 0.806 CI [0.500, 1.000]
+max turn latency (s), lower better: median native 20.6 precompact 8.8; paired median diff (p-n) -10.7 CI [-13.1, -4.8]; same-index precompact wins 6/6; cross-pair win rate 0.944 CI [0.778, 1.000]
+native stall (s), lower better: median native 176.4 precompact 3.5; paired median diff (p-n) -159.2 CI [-232.9, -16.3]; same-index precompact wins 6/6; cross-pair win rate 0.917 CI [0.722, 1.000]
+net worth growth, higher better: median native 342853.0 precompact 993038.5; paired median diff (p-n) 731170.5 CI [-131310.5, 10294551.5]; same-index precompact wins 5/6; cross-pair win rate 0.833 CI [0.556, 1.000]
+rating, higher better: median native 235.0 precompact 546.0; paired median diff (p-n) 303.0 CI [236.5, 336.0]; same-index precompact wins 6/6; cross-pair win rate 0.972 CI [0.833, 1.000]
+pop3, higher better: median native 74669.0 precompact 73404.0; paired median diff (p-n) 1051.5 CI [-7211.0, 4391.0]; same-index precompact wins 4/6; cross-pair win rate 0.389 CI [0.056, 0.750]
+calls per game-year, higher = more work done: median native 6.8 precompact 9.4; paired median diff (p-n) 2.0 CI [-0.4, 3.9]; same-index precompact wins 5/6; cross-pair win rate 0.819 CI [0.528, 1.000]
+qualifying pairs (gap, index): [(244877, 2), (510552, 6), (951789, 5), (3831642, 3), (16757461, 4)] demo pair: 5
