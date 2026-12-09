@@ -38,7 +38,7 @@ what the gif is: it opens with game j5 (the median game by native blocked time):
 ## getting started
 
 ```
-git clone https://github.com/RohanAdwankar/precompact.git
+git clone https://github.com/rohox/precompact.git
 cd precompact
 cargo build --release
 target/release/precompact &
