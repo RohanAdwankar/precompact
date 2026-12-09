@@ -21,13 +21,13 @@ def proxy_stats(path):
     fails += [reason(l) for l in L if l.startswith("precompact: summary call returned no text")]  # v1 and later: each of the two attempts has its own reply, the final 'twice' line only repeats them
     ok = sum("compacted conversation in" in l for l in L)
     return {"summaries_started": sum("compacting conversation" in l for l in L), "summaries_applied": ok, "summary_failures": dict(collections.Counter(fails))}
-for out in ("out-hard", "out-pc", "out-rep", "out-v4", "out-cap"):
+for out in ("out-hard", "out-pc", "out-rep", "out-v4", "out-cap", "out-ctl"):
     for job in sorted(glob.glob(f"{root}/{out}/*")):
         name = os.path.basename(job)
-        m = re.match(r"(?:(hard|pc)-(?P<t1>.+?)-a(?P<a1>\d+)|(?P<pre>rep|v4|cap)-(?P<t2>.+?)-(?P<arm2>native|pc)-r(?P<rep>\d+)-a(?P<a2>\d+))$", name)
+        m = re.match(r"(?:(hard|pc)-(?P<t1>.+?)-a(?P<a1>\d+)|(?P<pre>rep|v4|cap|ctl)-(?P<t2>.+?)-(?P<arm2>native|pc)-r(?P<rep>\d+)-a(?P<a2>\d+))$", name)
         if not m: continue
         if m["t1"]: arm, task, rep, attempt, pas = ("native" if name.startswith("hard") else "pc"), m["t1"], 0, int(m["a1"]), 1
-        else: arm, task, rep, attempt, pas = m["arm2"], m["t2"], int(m["rep"]), int(m["a2"]), {"rep": 2, "v4": 3, "cap": 4}[m["pre"]]
+        else: arm, task, rep, attempt, pas = m["arm2"], m["t2"], int(m["rep"]), int(m["a2"]), {"rep": 2, "v4": 3, "cap": 4, "ctl": 5}[m["pre"]]
         row = {"job": name, "pass": pas, "arm": arm, "task": task, "repeat": rep, "attempt": attempt, "state": "no trial"}
         trials = glob.glob(f"{job}/*__*")
         if trials:
@@ -35,14 +35,20 @@ for out in ("out-hard", "out-pc", "out-rep", "out-v4", "out-cap"):
             try: r = json.load(open(f"{d}/result.json"))
             except Exception: r = {}
             ag = r.get("agent_execution") or {}
-            n = msgs = peak = 0
+            n = msgs = peak = 0; stall = lost5 = 0.0; seen = set(); prev = None
             for p in glob.glob(f"{d}/agent/sessions/projects/**/*.jsonl", recursive=True):
                 for l in open(p, errors="ignore"):
                     if not l.startswith("{"): continue
                     try: x = json.loads(l)
                     except Exception: continue
                     if x.get("subtype") == "compact_boundary":
-                        n += 1; peak = max(peak, (x.get("compactMetadata") or {}).get("preTokens", 0))
+                        cm = x.get("compactMetadata") or x.get("compact_metadata") or {}
+                        n += 1; peak = max(peak, cm.get("preTokens", cm.get("pre_tokens", 0))); stall += (cm.get("durationMs", cm.get("duration_ms", 0)) or 0) / 1000
+                    t = ts(x["timestamp"]).timestamp() if x.get("timestamp") else None
+                    mid = (x.get("message") or {}).get("id") if x.get("type") == "assistant" else None
+                    if mid and mid not in seen and t is not None and prev is not None:   # model latency of one turn: first record of an assistant message minus the record before it
+                        seen.add(mid); lost5 += (t - prev) if t - prev > 5 else 0
+                    if t is not None and x.get("type") in ("user", "assistant"): prev = t
                     u = (x.get("message") or {}).get("usage") if x.get("type") == "assistant" else None
                     if u: msgs += 1; peak = max(peak, sum(u.get(k, 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")))
             pl = f"{d}/agent/proxy.log"
@@ -51,7 +57,7 @@ for out in ("out-hard", "out-pc", "out-rep", "out-v4", "out-cap"):
             exc = (r.get("exception_info") or {})
             row.update(exception=exc.get("exception_type"), exception_text=(exc.get("exception_message") or "")[:200])
             if ag.get("finished_at"):
-                row.update(state="finished", agent_seconds=(ts(ag["finished_at"]) - ts(ag["started_at"])).total_seconds(), native_compactions=n, proxy_compactions=pc, messages=msgs, peak=peak,
+                row.update(state="finished", agent_seconds=(ts(ag["finished_at"]) - ts(ag["started_at"])).total_seconds(), native_compactions=n, native_stall_s=stall, turns_over_5s_s=lost5, proxy_compactions=pc, messages=msgs, peak=peak,
                            cost_usd=(r.get("agent_result") or {}).get("cost_usd"), reward=((r.get("verifier_result") or {}).get("rewards") or {}).get("reward"))
             else:
                 try: start = json.load(open(f"{job}/result.json"))["started_at"]
