@@ -20,7 +20,7 @@ files: `latency/results/start-sweep/results.md`, raw runs next to it, growth tra
 ## 3. summary failures and cost of failed and retried calls
 
 - fault injection (tests/faults.py, interchangeable examples of 429, 529, 500, 502, malformed json, empty, thinking-only, truncated, non-message, one-line reply, dropped connection, timeout, 400, 401): invariant holds: no bad summary is applied, retries are bounded at 5 attempts, a rejected request is tried once, a failed summary widens the margin within bounds.
-- real traffic: pass 4 had 20 summary attempts in 6 precompact runs, 0 retried, 0 failed after a request was made (the 'nothing to compact' entries are skips before any request). cost of failed and retried calls in pass 4: 0. the 100-plus-call replay of real sessions on the final build, the condition E rerun on v6 and the prompt quiz (native prompt against ours, token cap) are not finished (the quiz calls are rate limited on this subscription); until the replay is done the bound on the true failure rate is only what 20 clean attempts support (at 95% confidence, below about 14%).
+- real traffic: pass 4 had 20 summary attempts in 6 precompact runs, 0 retried, 0 failed after a request was made (the 'nothing to compact' entries are skips before any request). cost of failed and retried calls in pass 4: 0. the 100-plus-call replay of real sessions on the final build, the condition E rerun on v6 and the prompt quiz (native prompt against ours, token cap) are not finished (the quiz calls are rate limited on this subscription); until the replay is done the bound on the true failure rate is only what 20 clean attempts support (at 95% confidence, below about 15%).
 
 ## 4. terminal-bench pass 4 (10 minutes, shrunken windows)
 
