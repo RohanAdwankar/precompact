@@ -21,13 +21,13 @@ def proxy_stats(path):
     fails += [reason(l) for l in L if l.startswith("precompact: summary call returned no text")]  # v1 and later: each of the two attempts has its own reply, the final 'twice' line only repeats them
     ok = sum("compacted conversation in" in l for l in L)
     return {"summaries_started": sum("compacting conversation" in l for l in L), "summaries_applied": ok, "summary_failures": dict(collections.Counter(fails))}
-for out in ("out-hard", "out-pc", "out-rep", "out-v4", "out-cap", "out-ctl", "out-scr"):
+for out in ("out-hard", "out-pc", "out-rep", "out-v4", "out-cap", "out-ctl"):
     for job in sorted(glob.glob(f"{root}/{out}/*")):
         name = os.path.basename(job)
-        m = re.match(r"(?:(hard|pc)-(?P<t1>.+?)-a(?P<a1>\d+)|(?P<pre>rep|v4|cap|ctl|scr)-(?P<t2>.+?)-(?P<arm2>native|pc)-r(?P<rep>\d+)-a(?P<a2>\d+))$", name)
+        m = re.match(r"(?:(hard|pc)-(?P<t1>.+?)-a(?P<a1>\d+)|(?P<pre>rep|v4|cap|ctl)-(?P<t2>.+?)-(?P<arm2>native|pc)-r(?P<rep>\d+)-a(?P<a2>\d+))$", name)
         if not m: continue
         if m["t1"]: arm, task, rep, attempt, pas = ("native" if name.startswith("hard") else "pc"), m["t1"], 0, int(m["a1"]), 1
-        else: arm, task, rep, attempt, pas = m["arm2"], m["t2"], int(m["rep"]), int(m["a2"]), {"rep": 2, "v4": 3, "cap": 4, "ctl": 5, "scr": 6}[m["pre"]]
+        else: arm, task, rep, attempt, pas = m["arm2"], m["t2"], int(m["rep"]), int(m["a2"]), {"rep": 2, "v4": 3, "cap": 4, "ctl": 5}[m["pre"]]
         row = {"job": name, "pass": pas, "arm": arm, "task": task, "repeat": rep, "attempt": attempt, "state": "no trial"}
         trials = glob.glob(f"{job}/*__*")
         if trials:
