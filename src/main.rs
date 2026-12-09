@@ -242,7 +242,16 @@ fn summary_cut(msgs: &[Value], limit: f64, keep: f64, ratio: f64) -> Option<usiz
     (prefix >= limit * 0.1 && prefix <= SUMMARY_CONTEXT && tool_pairs_intact(msgs, cut)).then_some(cut)
 }
 
+/// clears the session's pending flag when the summary task ends however it ends (a panic included), so one dead task cannot stop every later summary
+struct PendingGuard(Arc<App>, u64);
+impl Drop for PendingGuard {
+    fn drop(&mut self) {
+        if let Some(s) = self.0.sessions.lock().unwrap_or_else(|e| e.into_inner()).get_mut(&self.1) { s.pending = false; }
+    }
+}
+
 async fn summarize(app: Arc<App>, key: u64, cut: usize, headers: reqwest::header::HeaderMap, body: Value, orig: Vec<Value>) {
+    let _pending = PendingGuard(app.clone(), key);
     let started = Instant::now();
     let msgs = body["messages"].as_array().unwrap().clone();
     let had_summary = app.sessions.lock().unwrap()[&key].summary.is_some();
@@ -259,7 +268,6 @@ async fn summarize(app: Arc<App>, key: u64, cut: usize, headers: reqwest::header
     }.await;
     let mut sessions = app.sessions.lock().unwrap();
     let s = sessions.get_mut(&key).unwrap();
-    s.pending = false;
     match result {
         Ok((cut, text)) => {
             let new_k = s.orig_k + cut - usize::from(had_summary);

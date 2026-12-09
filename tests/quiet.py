@@ -4,11 +4,13 @@ import json, os, subprocess, tempfile, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 MSG = lambda t: {"type": "message", "role": "assistant", "stop_reason": "end_turn", "content": [{"type": "text", "text": t}]}
+MAINS = []  # estimated tokens of every ordinary request the fake upstream received in the last run
 LIMIT = 4000  # tokens (PRECOMPACT_WINDOW with fraction 1); a token is about 4 characters
 
-def run(port, summary_status, steps, extra_env=None, starts=None):
+def run(port, summary_status, steps, extra_env=None, starts=None, headers_of=lambda n: {}):
     """steps: list of message lists, one request each. returns (summary request count, stdout, stderr, log text)"""
     summaries, last = [], [0]
+    MAINS.clear()
     status_of = summary_status if callable(summary_status) else (lambda n: summary_status)
     class Up(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
@@ -17,8 +19,8 @@ def run(port, summary_status, steps, extra_env=None, starts=None):
             if body["model"] == "claude-haiku-4-5":
                 summaries.append(1); status = status_of(len(summaries)); out = json.dumps(MSG("notes " * 200) if status == 200 else {"type": "error", "error": {"type": "api_error", "message": "boom"}}).encode()
                 if starts is not None: starts.append((len(summaries), last[0]))
-            else: last[0] = len(json.dumps(body["messages"])) / 4; status, out = 200, json.dumps(MSG("ok")).encode()
-            self.send_response(status); self.send_header("content-length", str(len(out))); self.end_headers(); self.wfile.write(out)
+            else: last[0] = len(json.dumps(body["messages"])) / 4; MAINS.append(last[0]); status, out = 200, json.dumps(MSG("ok")).encode()
+            self.send_response(status); [self.send_header(k, v) for k, v in (headers_of(len(summaries)) if body["model"] == "claude-haiku-4-5" else {}).items()]; self.send_header("content-length", str(len(out))); self.end_headers(); self.wfile.write(out)
     srv = ThreadingHTTPServer(("127.0.0.1", port), Up); threading.Thread(target=srv.serve_forever, daemon=True).start()
     logf = tempfile.mktemp(); env = {**os.environ, "PRECOMPACT_UPSTREAM": f"http://127.0.0.1:{port}", "PRECOMPACT_LISTEN": f"127.0.0.1:{port + 1}", "PRECOMPACT_WINDOW": str(LIMIT), "PRECOMPACT_SUMMARY_BACKOFF": "0.01", "PRECOMPACT_LOG": logf, **(extra_env or {})}
     p = subprocess.Popen(["target/release/precompact"], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE); time.sleep(0.5)
@@ -67,4 +69,9 @@ after = [size for k, size in starts if k > 5]               # summary starts aft
 assert len(after) >= 2, f"no second summary after the success: {starts}"
 assert after[0] >= failed_at, "the retry after a failure must wait for the context to grow"
 assert min(after[1:]) < failed_at, f"after a success the next summary started at {min(after[1:]):.0f} tokens, above the failure point {failed_at:.0f}: the failure still delays it"
+# 5. a summary task that dies (here a malformed retry-after header from the API makes it panic) must not stop later summaries for the session
+steps = session([1200] * 14)
+n, _, _, _ = run(18170, lambda n: 429 if n == 1 else 200, steps, {"PRECOMPACT_START_FLOOR": "0.3", "PRECOMPACT_PREDICT": "0"}, headers_of=lambda n: {"retry-after": "-1"} if n == 1 else {})
+assert n >= 2, f"after the first summary task died no summary was started again: {n} summary requests"
+assert min(MAINS[len(MAINS) // 2:]) < max(MAINS) * 0.8, "no summary was ever applied after the first one died"
 print("ok")
