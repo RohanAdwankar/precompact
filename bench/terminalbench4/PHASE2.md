@@ -1,5 +1,0 @@
-# the third task
-
-one experiment: three tasks that already compacted at least twice in the earlier native-only runs, native against precompact, 5 repeats per arm per task. phase 1 (CONTROLLED.md) covers ontology-kg-querying (2 native compactions) and coq-block-bound (3) at a 2400 s cap and is running untouched. this adds rs-archive-clone (4 native compactions) with its own cap of 4800 s (`--agent-timeout-multiplier 0.16667`), because 2400 s was too short for it to finish. everything else is the same as CONTROLLED.md: precompact v6 (sha256 `7524f87e4e66d65fef5c703c1e92e49eda453d127ed36cb875041b30e99d09bd`), claude-sonnet-5-5, native window 50000 and proxy limit 67000, native and precompact started together, metrics, counted rule and gate. it starts when phase 1 finishes (`phase2.sh`, `pairs6.sh`).
-
-the result is one table (task, native and precompact median wall-clock, resolved of 5 each, native compactions, summaries applied) and one pooled number (paired wall-clock difference over all counted pairs with its 95% bootstrap interval), in plain words.
