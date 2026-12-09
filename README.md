@@ -25,6 +25,16 @@ all 6 pairs (12 sessions, one at a time, order alternating, every run reported, 
 
 what it shows: with the same agent and the same game, precompact removed most of the time lost to compaction. what it does not show: n=6 pairs and one shown pair; the agents choose their own strategies, so net worth, rating and population also carry strategy variance, and none of them is a measure of compaction quality. the earlier checkpoint-start batch (a dense 53,000-person starting city, build `precompact-v3`) is a separate result in `demo-openttd/PREREG.md` and is not mixed in.
 
+## chess, 24 games
+
+![all 24 chess games, native against precompact](assets/chess.gif)
+
+two claude code sessions (sonnet 5.5, low effort) play one bullet game against each other: 1 minute each, no increment, the same prompt and the same `./chess` tool, one native and one behind precompact (build `precompact-v3`, window 20,000 tokens for both arms, so native compacts at about 67,000). colors alternate over 24 games.
+
+precompact won 23 of 24: native lost on time in 17 games, precompact lost on time in none, native lost by checkmate in 6, and native won 1 by checkmate. native's own compactions blocked its clock for 300 s over the 24 games (26 compactions, 12.5 s per game on average); precompact ran 140 background summaries and had one failed summary request (game j6).
+
+what the gif is: a replay of the game server's move logs at 24x, not the terminals; the first game in it is replayed at 10x. what it does not show: why a given game was lost, or how well either side plays chess (both are the same model; the clock is the difference). per game numbers are in [docs/chess-results.md](docs/chess-results.md).
+
 ## terminal-bench, 10 tasks
 
 ![agent wallclock per task](assets/terminal-bench.png)
