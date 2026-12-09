@@ -182,7 +182,7 @@ async fn summary_attempt(app: &App, headers: &HeaderMap, req: &Value) -> Result<
     let resp = app.http.post(format!("{}/v1/messages", app.upstream)).headers(headers.clone()).timeout(Duration::from_secs_f64(app.summary_timeout)).json(req)
         .send().await.map_err(|e| (true, format!("transport: {e}"), None))?;
     let status = resp.status();
-    let after = resp.headers().get("retry-after").and_then(|v| v.to_str().ok()).and_then(|v| v.parse::<f64>().ok()).map(Duration::from_secs_f64);
+    let after = resp.headers().get("retry-after").and_then(|v| v.to_str().ok()).and_then(|v| v.parse::<f64>().ok()).filter(|v| v.is_finite() && *v >= 0.0).map(Duration::from_secs_f64);
     let bytes = resp.bytes().await.map_err(|e| (true, format!("transport: {e}"), after))?;
     let passing = status.is_success() || status.is_server_error() || matches!(status.as_u16(), 408 | 409 | 429); // the failures that can pass; any other 4xx means the request itself is rejected
     let v: Value = serde_json::from_slice(&bytes).map_err(|_| (passing, format!("http {status}: not json"), after))?;
