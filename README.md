@@ -35,27 +35,6 @@ precompact won 23 of 24: native lost on time in 17 games, precompact lost on tim
 
 what the gif is: it opens with game j5 (the median game by native blocked time): the two terminals are the recorded screens replayed at 10x, and the board and clocks are drawn from the game server's move log. then a grid of all 24 games, drawn from the same move logs at 24x (boards and clocks, not terminals). the two parts run at different speeds. it does not show why a given game was lost or how well either side plays chess (both are the same model, the clock is the difference). per game numbers are in [docs/chess-results.md](docs/chess-results.md).
 
-## terminal-bench, 10 tasks
-
-![agent wallclock per task](assets/terminal-bench.png)
-
-this is the first version of terminal-bench (the 241-task set, run with the tb cli), not terminal-bench 4.0 (the version the model cards cite), and we ran 10 of its tasks (a seeded draw of medium and hard ones, 30 minute agent timeout), claude code with haiku, native compaction against precompact, one run per arm per task, run back to back with the order alternating. the number is the agent's wallclock in seconds, resolved is in brackets, and * marks a run that hit the 30 minute agent timeout.
-
-- fibonacci-server: native 1800* (yes), precompact 57 (yes)
-- train-fasttext: native 1800* (no), precompact 1800* (no)
-- stable-parallel-kmeans: native 1108 (yes), precompact 779 (yes)
-- solve-sudoku: native 504 (no), precompact 253 (no)
-- deterministic-tarball: native 189 (no), precompact 183 (no)
-- train-bpe-tokenizer: native 181 (yes), precompact 34 (no)
-- tree-directory-parser: native 179 (yes), precompact 399 (yes)
-- fix-code-vulnerability: native 137 (no), precompact 87 (yes)
-- sparql-university: native 89 (no), precompact 96 (no)
-- organization-json-generator: native 36 (yes), precompact 42 (yes)
-
-total 6023s native, 3730s precompact (38% lower), resolved 5 of 10 in both arms. the two timeouts dominate that: fibonacci-server native hit the 1800s agent timeout although its tests passed (precompact took 57s), and train-fasttext timed out in both arms. without those two tasks the totals are 2423s and 1873s (23% lower). precompact was slower on 3 of the 8 remaining tasks (tree-directory-parser, sparql-university, organization-json-generator), and it failed train-bpe-tokenizer where native passed in 181s.
-
-what it shows: precompact had the lower wallclock on 6 of the 10 tasks, the same (both timed out) on 1 and the higher on 3. what it does not show: an equal pass rate. both arms resolved 5 of 10 but not the same tasks (precompact lost train-bpe-tokenizer and gained fix-code-vulnerability). also n=1 per arm per task, so the run-to-run spread is unknown; whether compaction fired in each run is not recorded; the native train-fasttext number is a rerun after the runner died (the first native run has no result and is not imputed). details and the task selection are in [bench/terminalbench](bench/terminalbench/README.md).
-
 ## terminal-bench 4.0
 
 terminal-bench 4.0 (66 tasks, harbor 0.28.0, claude code, sonnet 5.5) is the version the model cards cite. on its six longest single-container tasks (the hard set) native claude code compacted 1, 0, 2, 4, 3 and 0 times per run, a median of 1.5, so most of these tasks are short for compaction. in the earlier passes the proxy's background summaries often failed (thinking-only replies on sonnet 5.5, then a rejected thinking setting), so those proxy runs are not tests of precompact; every run is listed in [bench/terminalbench4/results](bench/terminalbench4/results/README.md). pass 4 caps each run at 10 minutes and shrinks the windows so compaction fires inside that time (native window 20,000, proxy limit 26,000; not comparable to the other passes): on ontology-kg-querying, coq-block-bound and batched-eval-parity, 2 repeats each, the proxy arm had no native compaction in all 6 runs and applied 2 to 5 summaries per run with no failed request, and its wallclock was 41 s shorter on average than native (interval -106 to +13 s). at a 10 minute cap most tasks score 0 in both arms, so this cannot show an equal pass rate, and coq-block-bound repeat 1 was solved by native only. the scheduling curve, the default start margin and the held-out checks are in [bench/END-STATE.md](bench/END-STATE.md). no run supports a claim of faster at equal pass rate.
