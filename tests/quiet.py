@@ -6,16 +6,18 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 MSG = lambda t: {"type": "message", "role": "assistant", "stop_reason": "end_turn", "content": [{"type": "text", "text": t}]}
 LIMIT = 4000  # tokens (PRECOMPACT_WINDOW with fraction 1); a token is about 4 characters
 
-def run(port, summary_status, steps, extra_env=None):
+def run(port, summary_status, steps, extra_env=None, starts=None):
     """steps: list of message lists, one request each. returns (summary request count, stdout, stderr, log text)"""
-    summaries = []
+    summaries, last = [], [0]
+    status_of = summary_status if callable(summary_status) else (lambda n: summary_status)
     class Up(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers["content-length"])))
             if body["model"] == "claude-haiku-4-5":
-                summaries.append(1); status, out = summary_status, json.dumps(MSG("notes " * 200) if summary_status == 200 else {"type": "error", "error": {"type": "api_error", "message": "boom"}}).encode()
-            else: status, out = 200, json.dumps(MSG("ok")).encode()
+                summaries.append(1); status = status_of(len(summaries)); out = json.dumps(MSG("notes " * 200) if status == 200 else {"type": "error", "error": {"type": "api_error", "message": "boom"}}).encode()
+                if starts is not None: starts.append((len(summaries), last[0]))
+            else: last[0] = len(json.dumps(body["messages"])) / 4; status, out = 200, json.dumps(MSG("ok")).encode()
             self.send_response(status); self.send_header("content-length", str(len(out))); self.end_headers(); self.wfile.write(out)
     srv = ThreadingHTTPServer(("127.0.0.1", port), Up); threading.Thread(target=srv.serve_forever, daemon=True).start()
     logf = tempfile.mktemp(); env = {**os.environ, "PRECOMPACT_UPSTREAM": f"http://127.0.0.1:{port}", "PRECOMPACT_LISTEN": f"127.0.0.1:{port + 1}", "PRECOMPACT_WINDOW": str(LIMIT), "PRECOMPACT_SUMMARY_BACKOFF": "0.01", "PRECOMPACT_LOG": logf, **(extra_env or {})}
@@ -54,4 +56,15 @@ for port, status in ((18140, 200), (18150, 500)):
     n, out, err, log = run(port, status, session([1200] * 8) + [[]], {"PRECOMPACT_START_FLOOR": "0.1"})
     assert out == "" and err == "", f"output reached the terminal (status {status}): stdout {out!r} stderr {err!r}"
     assert "listening" in log, "the log file should carry the diagnostics"
+# 4. a failure must not delay the next summary after a success: the context is already high at the first request, the first summary group fails,
+# the retry after growth succeeds and the context shrinks, and the next summary must start as soon as the normal trigger allows (half the limit), below the context of the failure
+starts = []
+msgs = [{"role": "user", "content": "task"}] + pair(0, 2000) + pair(1, 12000); steps = [list(msgs)]   # about 3500 tokens (88% of the limit) at the first request
+for i in range(2, 60): msgs += pair(i, 40); steps.append(list(msgs))   # then about 50 tokens (1% of the limit) per request
+run(18160, lambda n: 500 if n <= 5 else 200, steps, {"PRECOMPACT_SUMMARY_COOLDOWN": "0", "PRECOMPACT_PREDICT": "0"}, starts)
+failed_at = max(size for k, size in starts if k <= 5)       # the context when the failing group ran
+after = [size for k, size in starts if k > 5]               # summary starts after it: the first succeeds, the next ones come after the context shrank
+assert len(after) >= 2, f"no second summary after the success: {starts}"
+assert after[0] >= failed_at, "the retry after a failure must wait for the context to grow"
+assert min(after[1:]) < failed_at, f"after a success the next summary started at {min(after[1:]):.0f} tokens, above the failure point {failed_at:.0f}: the failure still delays it"
 print("ok")

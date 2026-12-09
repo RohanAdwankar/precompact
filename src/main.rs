@@ -267,6 +267,8 @@ async fn summarize(app: Arc<App>, key: u64, cut: usize, headers: reqwest::header
             s.prefix_hash = hash_json(&orig[..new_k]);
             s.sizes = orig[..new_k].iter().map(|m| (hash_json(std::slice::from_ref(m)), m.to_string().len())).collect();
             s.summary = Some(text);
+            s.retry_at = None;   // a success ends the backoff of earlier failures; a stale growth step would hold back the next summary after the context shrank
+            s.retry_tokens = 0.0;
             if 1.0 - s.tokens / app.limit > SLACK { adapt(&app, s, false, "slack"); }
             s.summary_last = started.elapsed().as_secs_f64();
             s.summary_secs = 0.5 * s.summary_secs + 0.5 * s.summary_last;
