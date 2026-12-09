@@ -38,6 +38,8 @@ what the gif is: it opens with game j5 (the median game by native blocked time):
 ## getting started
 
 ```
+git clone https://github.com/RohanAdwankar/precompact.git
+cd precompact
 cargo build --release
 target/release/precompact &
 ANTHROPIC_BASE_URL=http://127.0.0.1:8899 claude
