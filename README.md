@@ -25,11 +25,11 @@ all 6 pairs (12 sessions, one at a time, order alternating, every run reported, 
 
 what it shows: with the same agent and the same game, precompact removed most of the time lost to compaction. what it does not show: n=6 pairs and one shown pair; the agents choose their own strategies, so net worth, rating and population also carry strategy variance, and none of them is a measure of compaction quality. the earlier checkpoint-start batch (a dense 53,000-person starting city, build `precompact-v3`) is a separate result in `demo-openttd/PREREG.md` and is not mixed in.
 
-## original terminal-bench pilot
+## terminal-bench, 10 tasks
 
 ![agent wallclock per task](assets/terminal-bench.png)
 
-ten tasks from the original terminal-bench (241 public tasks, tb cli, 30 minute agent timeout; this is not terminal-bench 4.0, the version the model cards cite) (seeded draw, medium and hard), claude code with haiku, native compaction against precompact, one run per arm per task, run back to back with the order alternating. the number is the agent's wallclock in seconds, resolved is in brackets, and * marks a run that hit the 30 minute agent timeout.
+this is the first version of terminal-bench (the 241-task set, run with the tb cli), not terminal-bench 4.0 (the version the model cards cite), and we ran 10 of its tasks (a seeded draw of medium and hard ones, 30 minute agent timeout), claude code with haiku, native compaction against precompact, one run per arm per task, run back to back with the order alternating. the number is the agent's wallclock in seconds, resolved is in brackets, and * marks a run that hit the 30 minute agent timeout.
 
 - fibonacci-server: native 1800* (yes), precompact 57 (yes)
 - train-fasttext: native 1800* (no), precompact 1800* (no)

@@ -1,4 +1,4 @@
-# original terminal-bench pilot
+# terminal-bench, 10 tasks
 
 this is the original terminal-bench (241 tasks, tb cli, 30 minute agent timeout), not terminal-bench 4.0 (66 tasks, harbor, 8 hour timeouts), which is the version the anthropic model cards cite. nothing here carries over to 4.0.
 
@@ -10,7 +10,7 @@ n=10 is a pilot. tasks that need a vm image, an emulator (qemu, qcow, iso, vnc, 
 
 the goal is wallclock on demonstrative workloads, not accuracy. both arms run claude code with haiku, native compaction against precompact, interleaved per task, one run each first (repeated to three per arm only if the first pass shows an effect). the headline is wallclock per task and in total (total and median over all runs); resolved yes/no is recorded beside it as a sanity column and the resolve rate is reported next to the times, so a speedup that comes with a lower resolve rate is visible. no run is dropped for failing. infra failures (container, network, harness) are reported on their own line and excluded from the wallclock figures.
 
-## pilot result (n=10, one run each, haiku, 50k compaction window in both arms)
+## result (n=10, one run each, haiku, 50k compaction window in both arms)
 
 agent wallclock in seconds, resolved in brackets (`results.json` has the raw numbers; tb's own agent_timeout is 1800s on these tasks):
 
